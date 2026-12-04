@@ -169,6 +169,8 @@ Detalhes e inspirações: [ANALISE-DE-PLATAFORMAS.md](ANALISE-DE-PLATAFORMAS.md)
 - `base: './'` no Vite para funcionar em qualquer subpasta; modelos servidos junto
   com o site, sem CDN.
 - README, guia do professor e guia de contribuição em português.
+- **App instalável (PWA)** com service worker: funciona sem internet depois da
+  primeira visita; o build gera o service worker com a versão e a lista de arquivos.
 
 ## 6. Próximos passos sugeridos
 
@@ -176,7 +178,6 @@ A lista completa, com a justificativa de cada item, está em
 [ANALISE-DE-PLATAFORMAS.md](ANALISE-DE-PLATAFORMAS.md#3-próximos-módulos-sugeridos).
 Os mais importantes:
 
-- Funcionar offline (PWA) para escolas com internet instável.
 - Modo professor: exportar o progresso da turma por código, sem dados pessoais.
 - Jornadas guiadas ("o caminho do alimento") e animações de processos.
 - Sistema genital como módulo opcional, com abordagem pedagógica (EF08CI08),

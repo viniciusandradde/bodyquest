@@ -2,6 +2,7 @@
 // quiz, glossário, conquistas, avisos e janelas.
 import { ACHIEVEMENTS, PASS_PCT, CHALLENGE_SECONDS, CHALLENGE_MIN_PARTS, shuffle } from './game.js'
 import { ATTRIBUTION } from 'open-anatomy-3d'
+import { isStandalone, isIOS, canPromptInstall, promptInstall, onInstallChange } from './pwa/install.js'
 
 const $ = sel => document.querySelector(sel)
 
@@ -755,6 +756,13 @@ export function createUI({ engine, game, systems, modelUrls }) {
     if (e.target.closest('[data-challenge-start]')) { startChallenge(); return }
     if (e.target.closest('[data-certificate]')) { showCertificate(); return }
     if (e.target.closest('[data-print]')) { printCertificate(); return }
+    if (e.target.closest('[data-install]')) {
+      promptInstall().then(ok => {
+        if (ok) toast('📲 BodyQuest instalado! Procure o ícone na tela inicial.')
+        if (modal.querySelector('[data-install]')) showSettings()
+      })
+      return
+    }
     const setting = e.target.closest('[data-setting]')
     if (setting) { applySetting(setting.dataset.setting, setting.dataset.value); return }
     const retry = e.target.closest('[data-retry]')
@@ -1119,8 +1127,28 @@ export function createUI({ engine, game, systems, modelUrls }) {
         ${opt('labels', 'on', 'Mostrar nomes', game.getSetting('labels') ? 'on' : 'off')}
         ${opt('labels', 'off', 'Esconder nomes', game.getSetting('labels') ? 'on' : 'off')}
       </div>
+      ${installHTML()}
       <div class="modal-row"><button class="btn primary" data-close-modal>Pronto</button></div>`)
   }
+
+  // Seção "Instalar o app" (PWA): botão quando o navegador permite, senão o passo a passo.
+  function installHTML() {
+    let body
+    if (isStandalone()) {
+      body = '<p class="hint">✓ O BodyQuest já está instalado neste aparelho.</p>'
+    } else if (canPromptInstall()) {
+      body = `<div class="modal-row left"><button class="btn primary" data-install>📲 Instalar o app</button></div>
+        <p class="hint">O BodyQuest fica na tela inicial, abre em tela cheia e funciona sem internet depois de aberto uma vez.</p>`
+    } else if (isIOS()) {
+      body = '<p class="hint">No iPhone ou iPad, abra no Safari, toque em <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>.</p>'
+    } else {
+      body = '<p class="hint">Abra o menu do navegador (⋮) e escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>. Se a opção não aparecer, recarregue a página e espere ela terminar de carregar.</p>'
+    }
+    return `<h3 class="levels-head">Instalar no celular ou computador</h3>${body}`
+  }
+  onInstallChange(() => {
+    if (!backdrop.classList.contains('hidden') && modal.querySelector('[data-setting]')) showSettings()
+  })
 
   function applySetting(k, v) {
     if (k === 'labels') {

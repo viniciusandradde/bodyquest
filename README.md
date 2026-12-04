@@ -34,6 +34,8 @@ próprio aparelho, e o jogo não coleta nenhum dado pessoal.
   esconder uma parte para ver o que há atrás (como numa dissecação), mostrar ou
   esconder sistemas.
 - **Glossário** com 57 termos e busca.
+- **Instalável como app** no celular e no computador (PWA): fica na tela inicial,
+  abre em tela cheia e funciona **sem internet** depois de aberto uma vez.
 - **Acessível**: navegação por teclado, leitor de tela (regiões `aria-live`),
   respeito a "reduzir animações", layout para celular e tablet.
 
@@ -49,6 +51,16 @@ próprio aparelho, e o jogo não coleta nenhum dado pessoal.
 
 Atalhos no quiz: teclas **1 a 4** escolhem a alternativa, **Enter** avança e
 **Esc** sai.
+
+## Instalar no celular
+
+- **Android (Chrome)**: abra o site e toque em **⋮ → Instalar app**, ou use o botão
+  **📲 Instalar o app** em ⚙ Configurações.
+- **iPhone e iPad (Safari)**: toque em **Compartilhar → Adicionar à Tela de Início**.
+- **Computador (Chrome ou Edge)**: ícone de instalar na barra de endereço.
+
+Depois de aberto uma vez com internet, o jogo e o modelo 3D escolhido ficam
+guardados no aparelho. Cada nova publicação atualiza a cópia sozinha.
 
 ## Como rodar no seu computador
 
@@ -97,6 +109,7 @@ preferir hospedar em contêiner.
 ```
 src/
   main.js        ponto de entrada
+  pwa/           instalação como app e service worker (modo sem internet)
   engine.js      cena 3D: carrega o modelo, clique, câmera, destaque, rótulos
   game.js        regras: XP, níveis, quizzes, revisão, desafio, conquistas, salvamento
   ui.js          interface: painel, cartões, quiz, janelas, desafio, configurações
