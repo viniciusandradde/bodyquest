@@ -33,6 +33,7 @@ foi adaptada para estudantes de 10 a 15 anos, sem cadastro e sem coleta de dados
 | Certificado | Code.org | Ao dominar todos os sistemas, certificado para imprimir. O nome é digitado na hora e não é salvo |
 | Ritmo próprio | PhET, Khan Academy | Botão **Próxima** no quiz (nada avança sozinho) e **Não sei** nas perguntas de localizar |
 | Acessibilidade | PhET | Teclado, leitor de tela, leitura em voz alta, "reduzir animações", celular |
+| App instalável e offline | PhET, Duolingo | PWA: instala na tela inicial, abre em tela cheia e funciona sem internet depois da primeira vez (bom para escolas com conexão instável) |
 | Modo leve | — | Corpo estilizado gerado por código, para computadores de escola mais simples ou internet lenta |
 
 ### Por que não copiar tudo
@@ -48,26 +49,23 @@ foi adaptada para estudantes de 10 a 15 anos, sem cadastro e sem coleta de dados
 
 Em ordem de impacto para a escola, do mais simples ao mais trabalhoso.
 
-1. **Funcionar sem internet (PWA)**: instalar o jogo e usar offline em escolas
-   com conexão instável. Os modelos já são servidos localmente; falta o
-   service worker.
-2. **Modo professor sem dados pessoais**: o estudante gera um código (ou QR code)
+1. **Modo professor sem dados pessoais**: o estudante gera um código (ou QR code)
    com o próprio progresso, e o professor cola os códigos numa planilha da turma.
    Nada passa por servidor.
-3. **Jornadas guiadas**: missões em sequência, como "o caminho do alimento"
+2. **Jornadas guiadas**: missões em sequência, como "o caminho do alimento"
    (boca → esôfago → estômago → intestinos) ou "a viagem de uma gota de sangue".
    A câmera acompanha o trajeto e cada parada tem uma pergunta.
-4. **Monte o corpo**: arrastar órgãos para o lugar certo (como num quebra-cabeça),
+3. **Monte o corpo**: arrastar órgãos para o lugar certo (como num quebra-cabeça),
    usando as posições do próprio modelo.
-5. **Animações de processos**: batimento do coração, respiração (diafragma e
+4. **Animações de processos**: batimento do coração, respiração (diafragma e
    pulmões), movimento peristáltico. Bom para EF05CI06 e EF06CI07.
-6. **Corpo em ação**: escolher uma atividade (dormir, andar, correr) e ver o que
+5. **Corpo em ação**: escolher uma atividade (dormir, andar, correr) e ver o que
    muda: batimentos, respiração, gasto de energia.
-7. **Mais opções de acessibilidade**: alto contraste, fonte maior, fonte para
+6. **Mais opções de acessibilidade**: alto contraste, fonte maior, fonte para
    dislexia e integração com o VLibras (tradutor para Libras do governo federal).
-8. **Sistema genital com abordagem pedagógica** (EF08CI08), como módulo opcional
+7. **Sistema genital com abordagem pedagógica** (EF08CI08), como módulo opcional
    ativado pelo professor, com linguagem científica e revisão de educadores.
-9. **Quiz em sala, sem contas**: o professor projeta as perguntas e a turma
+8. **Quiz em sala, sem contas**: o professor projeta as perguntas e a turma
    responde em papel ou levantando a mão. É o espírito do Kahoot!, sem cadastro.
 
 ## 4. Como medir se está funcionando

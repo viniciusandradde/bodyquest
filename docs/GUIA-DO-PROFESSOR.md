@@ -63,6 +63,9 @@ pelos hormônios. O tema pode ser trabalhado em aula com o material da escola.
 - **Computadores mais simples ou internet lenta**: em ⚙ Configurações, escolha o
   **modo leve** (corpo estilizado, carrega na hora). O modo realista baixa cerca
   de 8 MB na primeira vez.
+- **Internet instável na escola**: instale o jogo como app (⚙ Configurações →
+  📲 Instalar o app, ou o menu do navegador) e abra uma vez com internet. Depois
+  ele funciona sem conexão.
 - **Corpo masculino ou feminino**: também em ⚙ Configurações. A troca não apaga o
   progresso.
 - **Computador compartilhado**: cada navegador guarda um progresso. Para começar
