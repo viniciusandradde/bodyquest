@@ -1,20 +1,39 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>BodyQuest · Learn Human Biology in 3D</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>BodyQuest · Explore o corpo humano em 3D</title>
+    <meta name="description" content="Jogo educativo gratuito para estudantes de 10 a 15 anos: explore os sistemas do corpo humano em 3D, aprenda cada órgão e teste seus conhecimentos com quizzes." />
+    <meta name="theme-color" content="#0a0d14" />
+    <meta property="og:title" content="BodyQuest · Explore o corpo humano em 3D" />
+    <meta property="og:description" content="Gire o corpo, toque nos órgãos, aprenda e domine os sistemas do corpo humano." />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧬</text></svg>" />
   </head>
   <body>
+    <a class="skip-link" href="#panel">Pular para a lista de sistemas</a>
     <div id="app">
-      <div id="scene"></div>
+      <div id="scene" role="img" aria-label="Modelo 3D interativo do corpo humano. Use a lista de sistemas para escolher as partes pelo teclado."></div>
       <header id="topbar"></header>
-      <aside id="panel"></aside>
-      <aside id="infocard" class="hidden"></aside>
-      <div id="quizhud" class="hidden"></div>
-      <div id="tooltip" class="hidden"></div>
-      <div id="toasts"></div>
-      <div id="modal-backdrop" class="hidden"><div id="modal"></div></div>
+      <nav id="panel" aria-label="Sistemas do corpo"></nav>
+      <aside id="infocard" class="hidden" aria-labelledby="card-title"></aside>
+      <section id="quizhud" class="hidden" aria-label="Quiz"></section>
+      <section id="challengehud" class="hidden" aria-label="Desafio Relâmpago"></section>
+      <div id="toolbar" aria-label="Ferramentas de exploração"></div>
+      <a id="credits-link" href="#" class="credits-link">Modelos 3D: BodyParts3D e outros (CC BY 4.0) · Créditos</a>
+      <div id="loader" class="hidden" role="status" aria-live="polite">
+        <div class="ld-box">
+          <div class="ld-logo" aria-hidden="true">🧬</div>
+          <div class="ld-text">Carregando...</div>
+          <div class="ld-bar"><div class="ld-fill"></div></div>
+          <button class="btn ghost small" data-ld-light>Internet lenta? Usar o modo leve</button>
+        </div>
+      </div>
+      <div id="tooltip" class="hidden" aria-hidden="true"></div>
+      <div id="toasts" role="status" aria-live="polite"></div>
+      <div id="modal-backdrop" class="hidden"><div id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"></div></div>
+      <noscript><p class="noscript">O BodyQuest precisa de JavaScript ativado para funcionar.</p></noscript>
     </div>
     <script type="module" src="/src/main.js"></script>
   </body>
