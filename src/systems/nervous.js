@@ -1,20 +1,31 @@
 import { BODY, ellipsoidMesh, tubeMesh, place, group } from './helpers.js'
 
-// Mirror a point list across the body midline (+x is anatomical LEFT).
+// Espelha uma lista de pontos na linha média do corpo (+x é o lado ESQUERDO anatômico).
 function mirrorX(points) {
   return points.map((p) => ({ x: -p.x, y: p.y, z: p.z }))
 }
 
 export default {
   id: 'nervous',
-  name: 'Nervous System',
-  tagline: "The body's electrical wiring and control center",
+  name: 'Sistema Nervoso',
+  tagline: 'A central de comando e a rede elétrica do corpo',
+  intro:
+    'O sistema nervoso é a central de comando do corpo. Ele recebe informações dos sentidos, decide o que fazer e manda ordens para músculos e órgãos em frações de segundo. É formado pelo encéfalo, pela medula espinal e por uma rede de nervos que chega a cada cantinho do corpo.',
   color: '#9b5de5',
-  order: 5,
+  order: 6,
+  bncc: ['EF06CI07', 'EF06CI10'],
+  glossary: [
+    { term: 'Neurônio', def: 'Célula do sistema nervoso que recebe e envia mensagens elétricas.' },
+    { term: 'Encéfalo', def: 'Conjunto formado pelo cérebro, pelo cerebelo e pelo tronco encefálico, protegido pelo crânio.' },
+    { term: 'Impulso nervoso', def: 'Sinal elétrico que viaja pelos neurônios levando uma mensagem.' },
+    { term: 'Reflexo', def: 'Resposta rápida e automática do corpo, como piscar ou tirar a mão de algo quente.' },
+    { term: 'Sistema nervoso central', def: 'Parte formada pelo encéfalo e pela medula espinal, que recebe e organiza as informações.' },
+    { term: 'Sistema nervoso periférico', def: 'Parte formada pelos nervos, que ligam o sistema nervoso central ao resto do corpo.' },
+  ],
   parts: [
     {
       id: 'cerebrum',
-      name: 'Cerebrum',
+      name: 'Cérebro',
       build() {
         const opts = { flatShading: true, widthSegments: 10, heightSegments: 8 }
         const left = ellipsoidMesh(0.042, 0.065, 0.085, '#c9a0a8', opts)
@@ -25,43 +36,56 @@ export default {
       },
       info: {
         function:
-          'The cerebrum is the largest part of the brain and the seat of conscious experience. It handles thinking, language, memory, the senses, and every voluntary movement you make. Its two hemispheres are connected by a thick bundle of fibers so they can work as one.',
+          'O cérebro é a maior parte do encéfalo e fica dentro do crânio. É com ele que você pensa, aprende, lembra das coisas, percebe o mundo pelos sentidos e decide mexer o corpo. Ele tem duas metades, os hemisférios, ligadas por uma ponte de fibras para trabalharem juntas.',
         facts: [
-          'The brain uses about 20 percent of the body\'s energy at rest.',
-          'The outer layer, the cerebral cortex, is deeply folded to pack more surface area into the skull.',
-          'The left hemisphere mostly controls the right side of the body, and the right hemisphere the left.',
+          'O cérebro gasta cerca de 20% da energia do corpo, mesmo pesando só uns 2% do seu peso.',
+          'A camada de fora, o córtex, é cheia de dobras, como uma folha de papel amassada para caber dentro do crânio.',
+          'O lado esquerdo do cérebro controla principalmente o lado direito do corpo, e o lado direito controla o esquerdo.',
         ],
         bioengineering:
-          'Brain-computer interfaces place electrode arrays on or in the cerebral cortex to read movement intentions, letting paralyzed people steer cursors and robotic arms with thought alone. Engineers in this field combine electrode design, signal processing, and machine learning to decode neural activity in real time.',
+          'Interfaces cérebro-máquina usam sensores que leem a atividade elétrica do cérebro e a transformam em comandos para um computador ou um braço robótico. No projeto Andar de Novo, liderado pelo neurocientista brasileiro Miguel Nicolelis, um jovem com paralisia nas pernas usou um exoesqueleto comandado pela atividade do cérebro no chute inicial da Copa do Mundo de 2014. Exames como a ressonância magnética também mostram quais áreas do cérebro trabalham em cada tarefa.',
+        healthTip:
+          'Dormir bem todas as noites ajuda o cérebro a organizar e guardar o que você aprendeu no dia. Deixar o celular longe da cama facilita pegar no sono.',
       },
       quiz: [
         {
-          question: 'What is the cerebrum mainly responsible for?',
+          question: 'Qual é a principal função do cérebro?',
           choices: [
-            'Conscious thought, the senses, and voluntary movement',
-            'Filtering waste out of the blood',
-            'Pumping cerebrospinal fluid through the body',
-            'Producing red blood cells',
-          ],
-          answer: 0,
-          explain: 'The cerebrum is the brain\'s center for thinking, sensing, and deliberate movement.',
-        },
-        {
-          question: 'If the left hemisphere of the cerebrum is damaged, which side of the body is most affected?',
-          choices: [
-            'The left side',
-            'The right side',
-            'Both sides equally',
-            'Neither side, only memory is affected',
+            'Filtrar o sangue e produzir a urina',
+            'Pensar, sentir e comandar os movimentos que você decide fazer',
+            'Bombear o sangue para todo o corpo',
+            'Produzir as células do sangue',
           ],
           answer: 1,
-          explain: 'Most motor pathways cross the midline, so each hemisphere controls the opposite side of the body.',
+          explain: 'O cérebro é o centro do pensamento, dos sentidos e dos movimentos voluntários.',
+        },
+        {
+          question: 'Se o lado esquerdo do cérebro sofrer uma lesão, qual lado do corpo tende a ser mais afetado?',
+          choices: [
+            'O lado esquerdo',
+            'Os dois lados igualmente',
+            'Nenhum, só a memória é afetada',
+            'O lado direito',
+          ],
+          answer: 3,
+          explain: 'As vias nervosas se cruzam, então cada hemisfério controla o lado oposto do corpo.',
+        },
+        {
+          question: 'Por que o córtex cerebral é cheio de dobras?',
+          choices: [
+            'Para caber mais superfície dentro do crânio',
+            'Para esfriar o sangue mais rápido',
+            'Para guardar o ar que respiramos',
+            'Para produzir os hormônios do crescimento',
+          ],
+          answer: 0,
+          explain: 'As dobras permitem que uma superfície enorme de neurônios caiba no espaço pequeno do crânio.',
         },
       ],
     },
     {
       id: 'cerebellum',
-      name: 'Cerebellum',
+      name: 'Cerebelo',
       build() {
         const cb = ellipsoidMesh(0.042, 0.028, 0.034, '#b58e96')
         place(cb, 0, 1.565, -0.055)
@@ -69,43 +93,56 @@ export default {
       },
       info: {
         function:
-          'The cerebellum sits at the back of the brain, tucked under the cerebrum. It does not start movements, it fine-tunes them, coordinating timing, balance, and posture so that motion comes out smooth. It learns motor skills like riding a bike through constant error correction.',
+          'O cerebelo fica na parte de trás da cabeça, logo abaixo do cérebro. Ele não começa os movimentos, mas deixa todos eles certinhos: cuida do equilíbrio, da postura e da coordenação. É ele que vai ajustando seus movimentos até você aprender a andar de bicicleta ou chutar uma bola.',
         facts: [
-          'Cerebellum is Latin for little brain.',
-          'Despite its small size, it contains the majority of the brain\'s neurons.',
-          'Damage to it causes ataxia, which is clumsy and uncoordinated movement rather than paralysis.',
+          'Cerebelo quer dizer "pequeno cérebro" em latim.',
+          'Mesmo sendo pequeno, ele tem mais da metade de todos os neurônios do encéfalo.',
+          'Quando o cerebelo é lesionado, a pessoa consegue se mexer, mas os movimentos ficam desajeitados e sem equilíbrio.',
         ],
         bioengineering:
-          'The cerebellum\'s error-correcting control loops inspire algorithms that keep robotic prosthetic limbs and exoskeletons balanced and smooth. Wearable motion sensors are also used to quantify the tremor and coordination problems that appear when the cerebellum is damaged.',
+          'O jeito como o cerebelo corrige erros o tempo todo inspira programas que mantêm robôs, próteses de perna e exoesqueletos equilibrados. Engenheiros também criam sensores de movimento, parecidos com os de um celular, que medem o equilíbrio e a coordenação para ajudar médicos e fisioterapeutas.',
+        healthTip:
+          'Brincar, dançar, andar de bicicleta e praticar esportes treinam o cerebelo e melhoram o seu equilíbrio. Use capacete e joelheiras quando andar de bicicleta, skate ou patins.',
       },
       quiz: [
         {
-          question: 'What is the main job of the cerebellum?',
+          question: 'Qual é o principal trabalho do cerebelo?',
           choices: [
-            'Coordinating movement, balance, and posture',
-            'Producing hormones for growth',
-            'Storing long-term memories of facts',
-            'Controlling heart rate and breathing',
-          ],
-          answer: 0,
-          explain: 'The cerebellum fine-tunes motor commands so movement stays smooth and balanced.',
-        },
-        {
-          question: 'What happens when the cerebellum is damaged?',
-          choices: [
-            'Complete paralysis of the legs',
-            'Loss of vision',
-            'Clumsy, uncoordinated movement called ataxia',
-            'Loss of the sense of smell',
+            'Produzir os hormônios do crescimento',
+            'Guardar a memória de fatos e datas',
+            'Coordenar os movimentos, o equilíbrio e a postura',
+            'Controlar a digestão dos alimentos',
           ],
           answer: 2,
-          explain: 'Cerebellar damage degrades coordination, not the ability to move at all.',
+          explain: 'O cerebelo faz o ajuste fino dos movimentos para que fiquem suaves e equilibrados.',
+        },
+        {
+          question: 'O que acontece quando o cerebelo é lesionado?',
+          choices: [
+            'A pessoa perde a visão',
+            'Os movimentos ficam desajeitados e sem coordenação',
+            'As pernas ficam totalmente paralisadas',
+            'A pessoa perde o olfato',
+          ],
+          answer: 1,
+          explain: 'Sem o ajuste fino do cerebelo, a pessoa ainda se mexe, mas perde a coordenação e o equilíbrio.',
+        },
+        {
+          question: 'Onde fica o cerebelo?',
+          choices: [
+            'Na testa, logo atrás dos olhos',
+            'Dentro da coluna, na altura da cintura',
+            'No pescoço, ao lado da garganta',
+            'Na parte de trás da cabeça, abaixo do cérebro',
+          ],
+          answer: 3,
+          explain: 'O cerebelo fica na nuca, encaixado embaixo da parte de trás do cérebro.',
         },
       ],
     },
     {
       id: 'brainstem',
-      name: 'Brainstem',
+      name: 'Tronco encefálico',
       build() {
         const stem = tubeMesh(
           [
@@ -120,43 +157,56 @@ export default {
       },
       info: {
         function:
-          'The brainstem connects the brain to the spinal cord and keeps you alive without you thinking about it. It regulates breathing, heart rate, blood pressure, and swallowing. Nearly every signal between the brain and the body passes through it.',
+          'O tronco encefálico liga o encéfalo à medula espinal e mantém você vivo sem que você precise pensar nisso. Ele controla a respiração, os batimentos do coração e a pressão do sangue, além de ações como engolir. Quase todas as mensagens entre o encéfalo e o corpo passam por ele.',
         facts: [
-          'It has three main parts: the midbrain, the pons, and the medulla oblongata.',
-          'The medulla contains the centers that control breathing and heart rate.',
-          'Most motor nerve fibers cross to the opposite side in the brainstem, which is why each hemisphere controls the opposite side of the body.',
+          'Ele tem três partes: o mesencéfalo, a ponte e o bulbo.',
+          'O bulbo tem os centros que comandam a respiração e os batimentos do coração.',
+          'É no tronco encefálico que muitas fibras nervosas trocam de lado, por isso cada lado do cérebro comanda o lado oposto do corpo.',
         ],
         bioengineering:
-          'When disease or injury impairs the brainstem, engineered devices step in: mechanical ventilators take over breathing and pacemakers regulate heart rhythm. Auditory brainstem implants place electrodes directly on the brainstem to restore hearing for people who cannot benefit from cochlear implants.',
+          'Quando o tronco encefálico não consegue fazer o seu trabalho, aparelhos ajudam: ventiladores mecânicos auxiliam a respiração e marca-passos mantêm o ritmo do coração. Existe também o implante auditivo de tronco encefálico, que coloca pequenos contatos elétricos ali para ajudar algumas pessoas surdas a perceber sons.',
+        healthTip:
+          'Use sempre o cinto de segurança no carro e o capacete na bicicleta. Eles protegem a cabeça e o pescoço, onde ficam o tronco encefálico e a medula.',
       },
       quiz: [
         {
-          question: 'Which vital functions does the brainstem control automatically?',
+          question: 'Quais funções vitais o tronco encefálico controla automaticamente?',
           choices: [
-            'Breathing, heart rate, and blood pressure',
-            'Reading and writing',
-            'Color vision',
-            'Fine finger movements',
-          ],
-          answer: 0,
-          explain: 'The brainstem runs life-critical functions like breathing and heart rate without conscious effort.',
-        },
-        {
-          question: 'What are the three main parts of the brainstem?',
-          choices: [
-            'Cortex, thalamus, and hippocampus',
-            'Midbrain, pons, and medulla oblongata',
-            'Cerebrum, cerebellum, and spinal cord',
-            'Frontal, parietal, and occipital lobes',
+            'Leitura e escrita',
+            'Respiração, batimentos do coração e pressão do sangue',
+            'Visão das cores',
+            'Movimentos finos dos dedos',
           ],
           answer: 1,
-          explain: 'From top to bottom, the brainstem consists of the midbrain, the pons, and the medulla oblongata.',
+          explain: 'O tronco encefálico cuida de funções vitais, como respirar e manter o coração batendo, sem você perceber.',
+        },
+        {
+          question: 'Quais são as três partes do tronco encefálico?',
+          choices: [
+            'Córtex, tálamo e hipocampo',
+            'Cérebro, cerebelo e medula',
+            'Mesencéfalo, ponte e bulbo',
+            'Lobos frontal, parietal e occipital',
+          ],
+          answer: 2,
+          explain: 'De cima para baixo, o tronco encefálico é formado pelo mesencéfalo, pela ponte e pelo bulbo.',
+        },
+        {
+          question: 'O tronco encefálico faz a ligação entre quais estruturas?',
+          choices: [
+            'O encéfalo e a medula espinal',
+            'O coração e os pulmões',
+            'O estômago e o intestino',
+            'Os olhos e as orelhas',
+          ],
+          answer: 0,
+          explain: 'Ele fica entre o encéfalo e a medula espinal, como um elo entre os dois.',
         },
       ],
     },
     {
       id: 'spinal-cord',
-      name: 'Spinal Cord',
+      name: 'Medula espinal',
       build() {
         const cord = tubeMesh(
           [
@@ -173,44 +223,57 @@ export default {
       },
       info: {
         function:
-          'The spinal cord is the main data highway between the brain and the body, running down inside the protective vertebral column. It carries motor commands out to the muscles and sensory signals back in. It also handles fast reflexes locally, without waiting for the brain.',
+          'A medula espinal é como uma estrada principal de mensagens entre o encéfalo e o corpo. Ela desce por dentro da coluna vertebral, que a protege como um tubo de ossos. Além de levar e trazer mensagens, ela comanda reflexos rápidos sem esperar o cérebro.',
         facts: [
-          'The adult spinal cord is about 45 centimeters long.',
-          '31 pairs of spinal nerves branch off it to serve the body.',
-          'It is protected by the vertebrae and cushioned by cerebrospinal fluid.',
+          'Em um adulto, a medula espinal tem cerca de 45 centímetros de comprimento e é mais fina que o seu dedo.',
+          'Dela saem 31 pares de nervos espinais, que levam mensagens para o tronco, os braços e as pernas.',
+          'Ela é protegida pelas vértebras e fica envolvida por um líquido que funciona como amortecedor.',
         ],
         bioengineering:
-          'Epidural spinal cord stimulators deliver electrical pulses below an injury and have helped some paralyzed people regain stepping movements. Researchers are also developing scaffolds and stem cell therapies to bridge damaged sections of the cord, since it does not regrow on its own.',
+          'Cientistas testam estimuladores elétricos colocados sobre a medula, abaixo de uma lesão, e algumas pessoas com paralisia voltaram a dar passos com apoio durante esses estudos. Outros grupos pesquisam materiais e células-tronco, células que podem virar outros tipos de célula, para servir de ponte em trechos lesionados, porque a medula não se regenera sozinha. São pesquisas promissoras, mas ainda em andamento.',
+        healthTip:
+          'Nunca mergulhe de cabeça em lugares rasos ou que você não conhece, como rios, lagos e piscinas rasas. Esse cuidado simples protege o pescoço e a medula espinal.',
       },
       quiz: [
         {
-          question: 'When you yank your hand off a hot pan before you even feel pain, where is that reflex processed first?',
+          question: 'Você tira a mão de uma panela quente antes mesmo de sentir dor. Onde esse reflexo é processado primeiro?',
           choices: [
-            'The cerebrum',
-            'The cerebellum',
-            'The spinal cord',
-            'The heart',
+            'No cérebro',
+            'No cerebelo',
+            'No coração',
+            'Na medula espinal',
           ],
-          answer: 2,
-          explain: 'Simple reflex arcs loop through the spinal cord, which responds before the brain gets involved.',
+          answer: 3,
+          explain: 'Os reflexos simples passam pela medula espinal, que responde antes de o cérebro entrar em ação.',
         },
         {
-          question: 'How many pairs of spinal nerves branch from the spinal cord?',
+          question: 'Quantos pares de nervos saem da medula espinal?',
           choices: ['12', '24', '31', '46'],
           answer: 2,
-          explain: 'There are 31 pairs of spinal nerves; the 12 pairs are cranial nerves from the brain.',
+          explain: 'São 31 pares de nervos espinais; os 12 pares de nervos cranianos saem do encéfalo.',
+        },
+        {
+          question: 'O que protege a medula espinal?',
+          choices: [
+            'As costelas',
+            'As vértebras da coluna',
+            'O crânio',
+            'O músculo do coração',
+          ],
+          answer: 1,
+          explain: 'A medula passa por dentro das vértebras, que formam um tubo de ossos ao redor dela.',
         },
       ],
     },
     {
       id: 'nerves',
-      name: 'Peripheral Nerves',
+      name: 'Nervos',
       build() {
         const color = '#f4d35e'
         const r = 0.0035
 
-        // Sciatic nerve: from the lower spinal cord, through the hip,
-        // down the BACK of the leg to the ankle (left side, mirrored for right).
+        // Nervo isquiático: sai da parte de baixo da medula, passa pelo quadril
+        // e desce pela parte de TRÁS da perna até o tornozelo (lado esquerdo, espelhado para o direito).
         const sciaticPathL = [
           { x: 0.02, y: 0.97, z: -0.05 },
           { x: 0.08, y: 0.88, z: -0.01 },
@@ -220,8 +283,8 @@ export default {
           { x: BODY.ankleL.x, y: BODY.ankleL.y, z: BODY.ankleL.z - 0.02 },
         ]
 
-        // Arm nerve: from the cervical cord, through the shoulder,
-        // down the arm to the wrist (left side, mirrored for right).
+        // Nervo do braço: sai da medula no pescoço, passa pelo ombro
+        // e desce pelo braço até o punho (lado esquerdo, espelhado para o direito).
         const armPathL = [
           { x: 0.04, y: 1.44, z: -0.02 },
           { x: BODY.shoulderL.x, y: BODY.shoulderL.y, z: BODY.shoulderL.z },
@@ -239,37 +302,50 @@ export default {
       },
       info: {
         function:
-          'Peripheral nerves are the cables that connect the spinal cord and brain to everything else: muscles, skin, and organs. They carry movement commands outward and sensory information like touch, temperature, and pain inward. Without them, the central nervous system would be a computer with no keyboard or screen.',
+          'Os nervos são como cabos que ligam o encéfalo e a medula a todo o resto do corpo: músculos, pele e órgãos. Eles levam as ordens de movimento para fora e trazem de volta informações como toque, calor, frio e dor. Sem eles, o sistema nervoso central seria como um computador sem teclado e sem tela.',
         facts: [
-          'The sciatic nerve, running from the lower back down each leg, is the largest nerve in the body.',
-          'Signals in the fastest nerve fibers travel at up to about 100 meters per second.',
-          'Unlike the brain and spinal cord, injured peripheral nerves can slowly regrow, roughly a millimeter a day.',
+          'O nervo isquiático, também chamado de ciático, desce da parte de baixo das costas por cada perna e é o maior nervo do corpo.',
+          'Nas fibras mais rápidas, as mensagens viajam a cerca de 100 metros por segundo, ou 360 quilômetros por hora.',
+          'Diferente da medula, um nervo machucado pode crescer de novo, bem devagar: cerca de 1 milímetro por dia.',
         ],
         bioengineering:
-          'Advanced prosthetic arms connect to a user\'s peripheral nerves, often by rerouting them into spare muscle, so the person can control the limb naturally and even feel touch through stimulation. Engineers also build nerve guidance conduits, small tubes that help severed nerve ends find each other and regrow.',
+          'Algumas próteses de braço modernas se conectam aos nervos da pessoa, que passa a comandar a mão robótica só com a intenção de mexer, e certos modelos até devolvem a sensação de toque. Engenheiros também criam pequenos tubos guia que ajudam as pontas de um nervo cortado a se reencontrarem e crescerem de novo.',
+        healthTip:
+          'O seu sistema nervoso ainda está em desenvolvimento. Álcool, cigarro, cigarro eletrônico e outras drogas atrapalham a comunicação entre os neurônios, então ficar longe deles é uma ótima forma de cuidar do seu cérebro e dos seus nervos.',
       },
       quiz: [
         {
-          question: 'Which is the largest nerve in the human body?',
+          question: 'Qual é o maior nervo do corpo humano?',
           choices: [
-            'The optic nerve',
-            'The sciatic nerve',
-            'The vagus nerve',
-            'The median nerve',
-          ],
-          answer: 1,
-          explain: 'The sciatic nerve runs from the lower back down each leg and is the body\'s largest nerve.',
-        },
-        {
-          question: 'How do peripheral nerves differ from the spinal cord after an injury?',
-          choices: [
-            'They can slowly regrow, roughly a millimeter a day',
-            'They never recover in any way',
-            'They fully heal within a few hours',
-            'They are replaced by bone tissue',
+            'O nervo isquiático',
+            'O nervo óptico',
+            'O nervo vago',
+            'O nervo mediano',
           ],
           answer: 0,
-          explain: 'Peripheral nerves have a limited but real ability to regrow, which the central nervous system lacks.',
+          explain: 'O nervo isquiático desce da parte de baixo das costas por cada perna e é o maior do corpo.',
+        },
+        {
+          question: 'O que pode acontecer com um nervo do braço ou da perna depois de uma lesão?',
+          choices: [
+            'Nunca se recupera de jeito nenhum',
+            'Pode crescer de novo, bem devagar',
+            'Cicatriza por completo em poucas horas',
+            'É substituído por osso',
+          ],
+          answer: 1,
+          explain: 'Os nervos periféricos conseguem crescer de novo aos poucos, algo que a medula espinal não consegue.',
+        },
+        {
+          question: 'Que tipo de informação os nervos levam da pele até o sistema nervoso central?',
+          choices: [
+            'O oxigênio que respiramos',
+            'O sangue com nutrientes',
+            'Os hormônios do crescimento',
+            'Toque, temperatura e dor',
+          ],
+          answer: 3,
+          explain: 'Os nervos sensitivos avisam o sistema nervoso central sobre o que a pele sente, como toque, calor e dor.',
         },
       ],
     },

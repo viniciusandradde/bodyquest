@@ -2,14 +2,14 @@ import {
   BODY, ellipsoidMesh, tubeMesh, latheMesh, torusMesh, place, group,
 } from './helpers.js'
 
-// side: +1 = anatomical left (+x), -1 = anatomical right (-x)
+// lado: +1 = esquerdo anatômico (+x), -1 = direito anatômico (-x)
 const SIDES = [1, -1]
 
 const AIRWAY_COLOR = '#d9c8b8'
 const LUNG_COLOR = '#d88a8a'
 
-// Trachea runs from just below the larynx down to the carina,
-// drifting slightly posterior on the way down.
+// A traqueia vai de logo abaixo da laringe até a carina,
+// inclinando um pouco para trás no caminho.
 const TRACHEA_TOP = { x: 0, y: 1.435, z: 0.02 }
 const TRACHEA_BOTTOM = { x: 0, y: 1.345, z: 0.012 }
 
@@ -20,7 +20,7 @@ function lungLandmark(side) {
 function lungMeshes(landmark, rx) {
   const body = ellipsoidMesh(rx, 0.125, 0.08, LUNG_COLOR)
   place(body, landmark.x, landmark.y, landmark.z)
-  // Smaller ellipsoid at the apex tapers the top into a rounded peak.
+  // Um elipsoide menor no ápice afina o topo num pico arredondado.
   const apex = ellipsoidMesh(rx * 0.66, 0.05, 0.055, LUNG_COLOR)
   place(apex, landmark.x, landmark.y + 0.08, landmark.z)
   return [body, apex]
@@ -28,17 +28,28 @@ function lungMeshes(landmark, rx) {
 
 export default {
   id: 'respiratory',
-  name: 'Respiratory System',
-  tagline: 'Gas exchange: oxygen in, carbon dioxide out',
+  name: 'Sistema Respiratório',
+  tagline: 'O oxigênio entra, o gás carbônico sai',
+  intro:
+    'O sistema respiratório leva o ar de fora do corpo até os pulmões. Lá, o oxigênio passa para o sangue e o gás carbônico, produzido pelas células, sai do corpo quando você expira. Com esse oxigênio, as células conseguem tirar energia dos nutrientes que vêm da digestão.',
   color: '#4ea8de',
-  order: 3,
+  order: 4,
+  bncc: ['EF05CI06'],
+  glossary: [
+    { term: 'Alvéolo', def: 'Saquinho de ar minúsculo no pulmão, onde o oxigênio passa para o sangue.' },
+    { term: 'Gás carbônico', def: 'Gás que as células produzem ao usar energia e que sai do corpo quando você expira.' },
+    { term: 'Cartilagem', def: 'Material firme e flexível, mais mole que o osso, como o da ponta do nariz e da orelha.' },
+    { term: 'Cílios', def: 'Pelinhos microscópicos que se mexem e varrem a sujeira das vias respiratórias.' },
+    { term: 'Lobo', def: 'Cada uma das grandes partes em que um pulmão é dividido.' },
+    { term: 'Pleura', def: 'Película dupla e escorregadia que envolve cada pulmão.' },
+  ],
   parts: [
     {
       id: 'larynx',
-      name: 'Larynx',
+      name: 'Laringe',
       build() {
-        // Lathe profile: a short cartilage box, widest just below the middle,
-        // closed at both ends. Half-height 0.0175 (total h 0.035), max r 0.018.
+        // Perfil de torno: uma caixinha curta de cartilagem, mais larga logo abaixo
+        // do meio e fechada nas duas pontas. Meia altura 0,0175 (altura total 0,035), raio máx. 0,018.
         const larynx = latheMesh(
           [
             [0.002, -0.0175],
@@ -55,43 +66,51 @@ export default {
       },
       info: {
         function:
-          'The larynx, or voice box, sits at the top of the airway and houses your vocal cords. Air passing over the vocal cords makes them vibrate, which produces the sound of your voice. It also acts as a gatekeeper, closing during swallowing so food goes down the esophagus instead of your airway.',
+          'A laringe fica no pescoço, logo acima da traqueia, e é por ela que o ar passa. Dentro dela estão as pregas vocais (também chamadas de cordas vocais), que vibram com o ar e produzem a sua voz. Quando você engole, uma tampinha chamada epiglote fecha a entrada da laringe para a comida seguir pelo esôfago.',
         facts: [
-          'The Adam\'s apple is the front of the thyroid cartilage, the largest cartilage of the larynx.',
-          'The epiglottis is a cartilage flap that folds over the larynx when you swallow, keeping food and drink out of the airway.',
-          'Pitch changes when small muscles tighten or relax the vocal cords: tighter cords vibrate faster and produce higher notes.',
+          'O "pomo de adão", aquele carocinho na frente do pescoço, é a parte da frente de uma cartilagem da laringe.',
+          'Na puberdade, a laringe cresce e as pregas vocais ficam mais longas e grossas, por isso a voz fica mais grave.',
+          'A voz fica mais aguda quando pequenos músculos esticam as pregas vocais e elas vibram mais rápido.',
         ],
         bioengineering:
-          'People who lose their larynx to cancer can speak again using voice prostheses, small valves implanted between the trachea and esophagus, or handheld electrolarynx devices that generate vibration externally. Researchers are also tissue-engineering laryngeal cartilage and testing 3D printed implants to rebuild damaged voice boxes.',
+          'Pessoas que precisaram retirar a laringe podem voltar a falar com próteses de voz, pequenas válvulas colocadas entre a traqueia e o esôfago. Outra opção é a laringe eletrônica, um aparelho que vibra encostado no pescoço. Fonoaudiólogos, médicos e engenheiros trabalham juntos para melhorar essas tecnologias.',
+        healthTip:
+          'Para cuidar da voz, beba água ao longo do dia e evite gritar por muito tempo. Se a voz cansar, dê um descanso para ela.',
       },
       quiz: [
         {
-          question: 'What structures inside the larynx produce the sound of your voice?',
-          choices: [
-            'The vocal cords',
-            'The tonsils',
-            'The epiglottis',
-            'The alveoli',
-          ],
-          answer: 0,
-          explain: 'Air flowing past the vocal cords makes them vibrate, and that vibration is the raw sound of your voice.',
+          question: 'Que estruturas da laringe vibram e produzem a sua voz?',
+          choices: ['Os alvéolos', 'As amígdalas', 'As pregas vocais', 'A epiglote'],
+          answer: 2,
+          explain: 'O ar que passa pelas pregas vocais faz elas vibrarem, e essa vibração é o som da sua voz.',
         },
         {
-          question: 'What keeps food out of your airway when you swallow?',
+          question: 'O que impede a comida de entrar na traqueia quando você engole?',
           choices: [
-            'The diaphragm contracts and seals the chest',
-            'The epiglottis folds down over the larynx',
-            'The vocal cords dissolve the food',
-            'The bronchi pinch themselves shut',
+            'O diafragma fecha o peito',
+            'A epiglote fecha a entrada da laringe',
+            'As pregas vocais trituram a comida',
+            'Os brônquios se apertam',
           ],
           answer: 1,
-          explain: 'The epiglottis tips down like a lid over the larynx during swallowing, directing food into the esophagus.',
+          explain: 'A epiglote abaixa como uma tampa sobre a laringe e manda a comida para o esôfago.',
+        },
+        {
+          question: 'Por que a voz de muitos adolescentes fica mais grave na puberdade?',
+          choices: [
+            'A laringe cresce e as pregas vocais ficam mais longas',
+            'Os pulmões diminuem de tamanho',
+            'A traqueia perde os anéis de cartilagem',
+            'O diafragma para de se mexer',
+          ],
+          answer: 0,
+          explain: 'Pregas vocais mais longas e grossas vibram mais devagar, e isso deixa o som mais grave.',
         },
       ],
     },
     {
       id: 'trachea',
-      name: 'Trachea',
+      name: 'Traqueia',
       build() {
         const tube = tubeMesh(
           [
@@ -103,7 +122,7 @@ export default {
           0.011,
           AIRWAY_COLOR,
         )
-        // The tube leans slightly posterior; tilt the rings to match.
+        // O tubo inclina um pouco para trás; os anéis acompanham essa inclinação.
         const dy = TRACHEA_TOP.y - TRACHEA_BOTTOM.y
         const dz = TRACHEA_TOP.z - TRACHEA_BOTTOM.z
         const tilt = Math.atan2(dz, dy)
@@ -125,43 +144,51 @@ export default {
       },
       info: {
         function:
-          'The trachea, or windpipe, is the main air highway connecting your larynx to your lungs. Stiff cartilage rings hold it open so air can always flow, even when you twist your neck or pressure changes during breathing. Its lining also traps dust and microbes before they can reach the lungs.',
+          'A traqueia é o tubo que leva o ar da laringe até os pulmões. Anéis de cartilagem mantêm esse tubo sempre aberto, mesmo quando você vira o pescoço. Por dentro, ela tem muco, uma camada pegajosa que prende poeira e micróbios antes que cheguem aos pulmões.',
         facts: [
-          'The adult trachea is about 10 to 12 centimeters long, roughly the length of your index finger.',
-          'It is held open by 16 to 20 C-shaped cartilage rings; the open side faces the esophagus so food can bulge past as you swallow.',
-          'The lining is covered in cilia, tiny hair-like structures that constantly sweep mucus and trapped particles up and away from the lungs.',
+          'Num adulto, a traqueia mede cerca de 10 a 12 centímetros de comprimento e uns 2 centímetros de largura.',
+          'Ela tem de 16 a 20 anéis de cartilagem em forma de letra C. A parte aberta do C fica virada para o esôfago, que passa logo atrás.',
+          'Os cílios da traqueia batem como pequenos remos e empurram o muco com sujeira para cima, até a garganta.',
         ],
         bioengineering:
-          'Airway stents are routinely placed inside narrowed or collapsing tracheas to hold them open, much like vascular stents in arteries. For infants whose airway cartilage is too soft, surgeons have implanted 3D printed bioresorbable splints that support the trachea and then dissolve as the child grows.',
+          'Quando a traqueia fica estreita, os médicos podem colocar um stent, um tubinho que segura a passagem aberta. Para alguns bebês com a traqueia muito mole, cientistas criaram suportes feitos em impressora 3D que ajudam o ar a passar e depois são absorvidos pelo corpo conforme a criança cresce.',
+        healthTip:
+          'Não fume e fique longe da fumaça de cigarro: ela atrapalha os cílios que limpam as suas vias respiratórias.',
       },
       quiz: [
         {
-          question: 'What keeps the trachea from collapsing when you breathe in?',
+          question: 'O que impede a traqueia de se fechar quando você respira?',
           choices: [
-            'Bone segments fused along its length',
-            'C-shaped rings of cartilage',
-            'Constant muscle contraction',
-            'High pressure from the esophagus behind it',
+            'Ossos grudados ao longo dela',
+            'Anéis de cartilagem em forma de C',
+            'Um músculo que fica sempre contraído',
+            'A pressão do estômago',
           ],
           answer: 1,
-          explain: 'C-shaped cartilage rings stiffen the trachea so the airway stays open under changing pressure.',
+          explain: 'Os anéis de cartilagem deixam a traqueia firme, então a passagem do ar fica sempre aberta.',
         },
         {
-          question: 'What do the cilia lining the trachea do?',
+          question: 'Qual é a função dos cílios que revestem a traqueia por dentro?',
           choices: [
-            'Absorb oxygen directly into the blood',
-            'Vibrate to produce sound',
-            'Sweep mucus and trapped particles up and out of the airway',
-            'Pump air downward into the lungs',
+            'Levar oxigênio direto para o sangue',
+            'Vibrar para produzir a voz',
+            'Empurrar o muco com sujeira para cima, para fora das vias respiratórias',
+            'Bombear o ar para dentro dos pulmões',
           ],
           answer: 2,
-          explain: 'Cilia beat in waves that move mucus, with its trapped dust and microbes, up toward the throat.',
+          explain: 'Os cílios se mexem em ondas e levam o muco, com poeira e micróbios presos, até a garganta.',
+        },
+        {
+          question: 'Qual órgão passa logo atrás da traqueia, junto da parte aberta dos anéis?',
+          choices: ['O fígado', 'O coração', 'O estômago', 'O esôfago'],
+          answer: 3,
+          explain: 'O esôfago fica atrás da traqueia, e a abertura dos anéis deixa espaço para a comida passar por ele.',
         },
       ],
     },
     {
       id: 'bronchi',
-      name: 'Bronchi',
+      name: 'Brônquios',
       build() {
         const branches = SIDES.flatMap((side) => {
           const main = tubeMesh(
@@ -197,119 +224,143 @@ export default {
       },
       info: {
         function:
-          'The bronchi are the branching pipes that carry air from the trachea into each lung. The two main bronchi split again and again into ever smaller tubes, spreading air evenly through the lung tissue. Think of them as the distribution network between the windpipe and the tiny air sacs where gas exchange happens.',
+          'Os brônquios são os tubos que levam o ar da traqueia para dentro de cada pulmão. Eles se dividem muitas vezes em tubos cada vez mais finos, como os galhos de uma árvore. Assim o ar chega a todos os cantos do pulmão, até os alvéolos.',
         facts: [
-          'The trachea splits into the left and right main bronchi at a ridge of cartilage called the carina.',
-          'The right main bronchus is wider and more vertical than the left, which is why inhaled objects most often end up in the right lung.',
-          'From the trachea down to the air sacs, the airways branch roughly 23 times, ending in tubes less than a millimeter wide.',
+          'A traqueia se divide em dois brônquios principais: um vai para o pulmão direito e o outro para o esquerdo.',
+          'O brônquio direito é mais largo e mais reto que o esquerdo. Por isso, objetos aspirados sem querer costumam ir parar no pulmão direito.',
+          'Os tubos mais finos, chamados bronquíolos, têm menos de 1 milímetro de largura. Todo esse conjunto é chamado de "árvore brônquica".',
         ],
         bioengineering:
-          'Steerable robotic bronchoscopes now navigate this branching maze to biopsy deep lung nodules that older tools could not reach. Engineers also model the bronchial tree to design inhalers and aerosol drugs, tuning particle size so medicine lands in the right airway generation. Airway-on-a-chip devices line tiny channels with living bronchial cells to study asthma and test new drugs.',
+          'Os médicos usam o broncoscópio, um tubo fino e flexível com uma câmera na ponta, para olhar os brônquios por dentro. Engenheiros também estudam o formato da árvore brônquica para criar bombinhas de asma que levam o remédio até o lugar certo.',
+        healthTip:
+          'Respire pelo nariz sempre que puder: ele filtra, aquece e umedece o ar antes de ele chegar aos brônquios.',
       },
       quiz: [
         {
-          question: 'Why do inhaled objects most often lodge in the right lung?',
+          question: 'Por que objetos aspirados sem querer costumam ir para o pulmão direito?',
           choices: [
-            'The right main bronchus is wider and more vertical',
-            'The left lung has no bronchus of its own',
-            'The right lung actively sucks harder',
-            'The carina deflects everything to the right on purpose',
+            'O pulmão direito puxa o ar com mais força',
+            'O pulmão esquerdo não tem brônquio',
+            'O brônquio direito é mais largo e mais reto',
+            'A traqueia é torta para a direita',
           ],
-          answer: 0,
-          explain: 'The right main bronchus runs steeper and wider than the left, so falling objects tend to follow it.',
+          answer: 2,
+          explain: 'Como o brônquio direito é mais largo e desce mais reto, o objeto tende a seguir por ele.',
         },
         {
-          question: 'What is the carina?',
+          question: 'Os brônquios se dividem em tubos cada vez mais finos, parecidos com o quê?',
           choices: [
-            'The muscle that powers coughing',
-            'The cartilage ridge where the trachea splits into the two main bronchi',
-            'The membrane wrapping each lung',
-            'The smallest air sac in the lung',
+            'Os galhos de uma árvore',
+            'Os degraus de uma escada',
+            'As camadas de uma cebola',
+            'Os elos de uma corrente',
           ],
+          answer: 0,
+          explain: 'Por se ramificarem como galhos, os brônquios formam o que chamamos de árvore brônquica.',
+        },
+        {
+          question: 'Como se chamam os tubos mais finos que saem dos brônquios?',
+          choices: ['Alvéolos', 'Bronquíolos', 'Capilares', 'Vilosidades'],
           answer: 1,
-          explain: 'The carina is the ridge at the bottom of the trachea where the airway forks into the left and right main bronchi.',
+          explain: 'Os bronquíolos são os ramos mais finos e terminam nos alvéolos, onde acontece a troca de gases.',
         },
       ],
     },
     {
       id: 'lung-right',
-      name: 'Right Lung',
+      name: 'Pulmão direito',
       build() {
         return group(...lungMeshes(BODY.lungR, 0.068))
       },
       info: {
         function:
-          'The right lung takes in air and passes oxygen into your blood while removing carbon dioxide. The real work happens in millions of microscopic air sacs called alveoli, each wrapped in tiny blood vessels. Every cell in your body depends on the oxygen this exchange delivers.',
+          'O pulmão direito recebe o ar e faz a troca de gases: o oxigênio passa para o sangue e o gás carbônico sai do sangue para ser expirado. Essa troca acontece nos alvéolos, saquinhos de ar cercados de vasos sanguíneos bem finos. O sangue então leva o oxigênio para todas as células do corpo.',
         facts: [
-          'The right lung has three lobes, one more than the left.',
-          'It is slightly shorter than the left lung because the liver pushes the right side of the diaphragm up, but it is also a bit broader.',
-          'Together your lungs contain hundreds of millions of alveoli, giving a gas exchange surface of roughly 70 square meters, far larger than the surface of your skin.',
+          'O pulmão direito tem três lobos, um a mais que o esquerdo.',
+          'Ele é um pouco mais curto que o esquerdo porque o fígado, logo abaixo, empurra o diafragma para cima desse lado.',
+          'Juntos, os pulmões têm centenas de milhões de alvéolos. Abertos e esticados, eles cobririam cerca de 70 metros quadrados, quase metade de uma quadra de vôlei.',
         ],
         bioengineering:
-          'ECMO machines act as temporary artificial lungs, oxygenating blood outside the body when a patient\'s own lungs fail. Lung-on-a-chip devices recreate the alveolar wall, complete with stretching to mimic breathing, and are used to study disease and test drugs. Researchers are also stripping donor lungs down to their protein scaffold and reseeding them with cells, aiming at lab-grown lungs for transplant.',
+          'Quando os pulmões de uma pessoa não conseguem trabalhar, uma máquina chamada ECMO pode fazer esse papel por um tempo, colocando oxigênio no sangue fora do corpo. Cientistas também criaram o "pulmão em um chip", um aparelhinho com células vivas que imita a respiração e ajuda a testar remédios.',
+        healthTip:
+          'Atividades físicas como correr, pedalar, nadar ou brincar ao ar livre ajudam a manter seus pulmões fortes. E não fumar é um dos melhores presentes que você pode dar a eles.',
       },
       quiz: [
         {
-          question: 'How many lobes does the right lung have?',
-          choices: ['One', 'Two', 'Three', 'Four'],
+          question: 'Quantos lobos tem o pulmão direito?',
+          choices: ['Um', 'Dois', 'Três', 'Quatro'],
           answer: 2,
-          explain: 'The right lung has three lobes, while the left lung has two.',
+          explain: 'O pulmão direito tem três lobos, enquanto o esquerdo tem dois.',
         },
         {
-          question: 'Where in the lung does oxygen actually enter the blood?',
+          question: 'Em que parte do pulmão o oxigênio passa para o sangue?',
+          choices: ['Na traqueia', 'Na laringe', 'No diafragma', 'Nos alvéolos'],
+          answer: 3,
+          explain: 'O oxigênio atravessa a parede fininha dos alvéolos e entra nos vasos sanguíneos em volta deles.',
+        },
+        {
+          question: 'Depois de entrar no sangue, para onde o oxigênio é levado?',
           choices: [
-            'In the trachea',
-            'In the alveoli, the tiny air sacs',
-            'In the larynx',
-            'In the pleural fluid around the lung',
+            'Para todas as células do corpo, que o usam para tirar energia dos nutrientes',
+            'Só para o estômago, para ajudar a digerir',
+            'De volta para a traqueia',
+            'Para o intestino grosso, onde fica guardado',
           ],
-          answer: 1,
-          explain: 'Oxygen crosses the thin walls of the alveoli into the capillaries that surround them.',
+          answer: 0,
+          explain: 'As células usam o oxigênio para liberar a energia dos nutrientes que vieram da digestão.',
         },
       ],
     },
     {
       id: 'lung-left',
-      name: 'Left Lung',
+      name: 'Pulmão esquerdo',
       build() {
-        // Slightly narrower than the right lung: the cardiac notch
-        // leaves room for the heart on this side.
+        // Um pouco mais estreito que o pulmão direito: a incisura cardíaca
+        // deixa espaço para o coração deste lado.
         return group(...lungMeshes(BODY.lungL, 0.060))
       },
       info: {
         function:
-          'The left lung does the same job as the right: it moves oxygen into the blood and carbon dioxide out through its alveoli. It is slightly smaller than the right lung because it shares the left side of the chest with the heart. The two lungs work as one unit, filling and emptying together with every breath.',
+          'O pulmão esquerdo faz o mesmo trabalho que o direito: leva oxigênio para o sangue e tira o gás carbônico pelos alvéolos. Ele é um pouco menor porque divide o lado esquerdo do peito com o coração. Os dois pulmões enchem e esvaziam juntos a cada respiração.',
         facts: [
-          'The left lung has two lobes, one fewer than the right.',
-          'Its front edge has an indentation called the cardiac notch, which fits around the heart.',
-          'Each lung sits inside a double-layered pleural sac with a thin film of slippery fluid, letting it slide smoothly against the chest wall as you breathe.',
+          'O pulmão esquerdo tem dois lobos, um a menos que o direito.',
+          'Na borda da frente, ele tem um recorte chamado incisura cardíaca, onde o coração se encaixa.',
+          'Cada pulmão fica dentro da pleura, uma bolsa dupla com um pouquinho de líquido que deixa o pulmão deslizar sem atrito quando você respira.',
         ],
         bioengineering:
-          'Premature babies whose alveoli lack surfactant, the soap-like film that keeps air sacs from collapsing, are treated with engineered replacement surfactant, one of neonatal medicine\'s biggest wins. Ex vivo lung perfusion machines keep donor lungs breathing and supplied with warm fluid outside the body, letting surgeons test and recondition them before transplant.',
+          'Bebês que nascem muito antes do tempo podem ter pouco surfactante, uma substância que impede os alvéolos de murchar. Hoje eles recebem surfactante produzido pela indústria farmacêutica, um avanço que salvou muitas vidas. Também existem máquinas que mantêm pulmões doados funcionando fora do corpo antes de um transplante.',
+        healthTip:
+          'Lavar as mãos com frequência e cobrir a boca com o braço ao tossir ajuda a evitar gripes e resfriados, que afetam o sistema respiratório.',
       },
       quiz: [
         {
-          question: 'Why is the left lung narrower than the right lung?',
+          question: 'Por que o pulmão esquerdo é um pouco menor que o direito?',
           choices: [
-            'It receives less air from the trachea',
-            'The heart occupies space on the left side of the chest',
-            'It contains no alveoli',
-            'The stomach sits inside it',
+            'Ele recebe menos ar da traqueia',
+            'O coração ocupa espaço no lado esquerdo do peito',
+            'Ele não tem alvéolos',
+            'O estômago fica dentro dele',
           ],
           answer: 1,
-          explain: 'The heart sits mostly on the left, so the left lung is narrower and has a cardiac notch to fit around it.',
+          explain: 'O coração fica mais para o lado esquerdo, então o pulmão desse lado é menor e tem um recorte para ele.',
         },
         {
-          question: 'How many lobes does the left lung have?',
-          choices: ['One', 'Two', 'Three', 'Four'],
-          answer: 1,
-          explain: 'The left lung has two lobes, leaving room for the heart, while the right has three.',
+          question: 'Quantos lobos tem o pulmão esquerdo?',
+          choices: ['Dois', 'Um', 'Três', 'Quatro'],
+          answer: 0,
+          explain: 'O pulmão esquerdo tem dois lobos, deixando espaço para o coração, e o direito tem três.',
+        },
+        {
+          question: 'Que gás produzido pelas células os pulmões jogam para fora quando você expira?',
+          choices: ['Oxigênio', 'Hélio', 'Gás carbônico', 'Hidrogênio'],
+          answer: 2,
+          explain: 'O gás carbônico sai das células, vai pelo sangue até os alvéolos e é eliminado na expiração.',
         },
       ],
     },
     {
       id: 'diaphragm',
-      name: 'Diaphragm',
+      name: 'Diafragma',
       build() {
         const dome = ellipsoidMesh(0.15, 0.055, 0.105, '#b06a5a', {
           thetaLength: Math.PI / 2,
@@ -319,37 +370,50 @@ export default {
       },
       info: {
         function:
-          'The diaphragm is the dome-shaped muscle under your lungs and the main engine of breathing. When it contracts, the dome flattens downward, the chest cavity expands, and air rushes into the lungs. When it relaxes, the dome springs back up and air flows out.',
+          'O diafragma é um músculo em forma de cúpula que fica embaixo dos pulmões e é o principal motor da respiração. Quando ele se contrai, desce e fica mais reto, o peito ganha espaço e o ar entra. Quando relaxa, ele volta a subir e o ar sai.',
         facts: [
-          'The diaphragm separates the chest cavity from the abdominal cavity.',
-          'It is controlled by the phrenic nerve, which runs down from the neck; hiccups are sudden involuntary spasms of the diaphragm.',
-          'During quiet breathing the diaphragm does most of the work of inhaling, while exhaling is largely passive recoil.',
+          'O diafragma separa o tórax, onde ficam os pulmões e o coração, do abdômen, onde ficam o estômago e os intestinos.',
+          'O soluço acontece quando o diafragma se contrai de repente, sem você querer.',
+          'Você respira sem precisar pensar, mas também consegue controlar o diafragma, como quando prende a respiração para mergulhar.',
         ],
         bioengineering:
-          'Diaphragm pacing systems stimulate the phrenic nerve or the muscle itself with implanted electrodes, letting some people with high spinal cord injuries breathe without a mechanical ventilator. Engineers also study diaphragm motion with sensors and imaging to drive smarter ventilators that sync with a patient\'s own breathing effort.',
+          'Algumas pessoas com lesão grave na medula espinhal usam um marca-passo de diafragma: eletrodos que dão pequenos estímulos elétricos para o músculo se contrair e ajudar na respiração. Engenheiros também usam sensores para criar aparelhos de respiração que acompanham o ritmo do próprio paciente.',
+        healthTip:
+          'Experimente respirar devagar, enchendo a barriga de ar: isso usa bem o diafragma e ajuda a acalmar. Uma boa postura também deixa mais espaço para os pulmões.',
       },
       quiz: [
         {
-          question: 'What happens when the diaphragm contracts?',
+          question: 'O que acontece quando o diafragma se contrai?',
           choices: [
-            'The dome flattens, the chest expands, and air flows into the lungs',
-            'The dome rises and pushes air out of the lungs',
-            'The lungs squeeze shut to trap air',
-            'The heart pauses to make room for air',
+            'Ele sobe e empurra o ar para fora',
+            'Ele desce, o peito ganha espaço e o ar entra nos pulmões',
+            'Os pulmões se fecham para guardar o ar',
+            'O coração para por um instante',
           ],
-          answer: 0,
-          explain: 'Contraction flattens the dome downward, expanding the chest so air is drawn into the lungs.',
+          answer: 1,
+          explain: 'Ao se contrair, o diafragma desce e aumenta o espaço no peito, então o ar é puxado para os pulmões.',
         },
         {
-          question: 'Which nerve drives the diaphragm?',
+          question: 'O que causa o soluço?',
           choices: [
-            'The optic nerve',
-            'The sciatic nerve',
-            'The phrenic nerve',
-            'The vagus nerve alone',
+            'Uma contração repentina e involuntária do diafragma',
+            'Um engasgo da traqueia',
+            'Uma tosse que vem do estômago',
+            'Um bocejo que não terminou',
+          ],
+          answer: 0,
+          explain: 'O soluço é um "pulo" do diafragma que acontece sem você querer.',
+        },
+        {
+          question: 'Quais partes do corpo o diafragma separa?',
+          choices: [
+            'A cabeça e o pescoço',
+            'O braço e o antebraço',
+            'O tórax e o abdômen',
+            'A boca e o nariz',
           ],
           answer: 2,
-          explain: 'The phrenic nerve carries the signals from the brainstem that make the diaphragm contract.',
+          explain: 'O diafragma é a divisória entre o tórax, com pulmões e coração, e o abdômen, com os órgãos da digestão.',
         },
       ],
     },

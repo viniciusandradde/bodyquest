@@ -1,114 +1,142 @@
-# BodyQuest system module spec
+# Especificação dos módulos de sistema do BodyQuest
 
-Every organ system is one ES module in `src/systems/<id>.js`. The engine imports it,
-calls `build()` on each part, and wires up picking, highlighting, learning and quizzes.
+Cada sistema do corpo é um módulo ES em `src/systems/<id>.js`. O motor 3D importa o
+módulo, chama `build()` em cada parte e cuida do clique, do destaque, do aprendizado
+e dos quizzes. Este documento é o contrato que todo módulo segue.
 
-## Coordinate system
+## Sistema de coordenadas
 
-- Units are roughly meters. y is up. y = 0 is the floor; the body is about 1.75 tall.
-- +x is the body's anatomical LEFT (the viewer's right when facing the front).
-  So the heart sits at small positive x and the liver at negative x.
-- +z is anterior (out of the chest toward the camera). The spine sits near z = -0.06.
-- Use the `BODY` landmark constants from `./helpers.js` wherever one exists.
-  Do not invent your own coordinates for a landmark that BODY already defines.
+- As unidades são aproximadamente metros. O eixo y aponta para cima. y = 0 é o chão;
+  o corpo tem cerca de 1,75 de altura.
+- +x é o lado ESQUERDO anatômico do corpo (a direita de quem olha de frente).
+  Por isso o coração fica em x positivo pequeno e o fígado em x negativo.
+- +z é anterior (sai do peito em direção à câmera). A coluna fica perto de z = -0,06.
+- Use as constantes de referência `BODY` de `./helpers.js` sempre que existirem.
+  Não invente coordenadas para um ponto que `BODY` já define.
 
-## Module contract
+## Contrato do módulo
 
 ```js
-import * as THREE from 'three'
 import {
   BODY, v3, organMaterial, sphereMesh, ellipsoidMesh, tubeMesh,
   capsuleMesh, latheMesh, torusMesh, coneMesh, place, group,
 } from './helpers.js'
 
 export default {
-  id: 'cardiovascular',          // exactly the id you were given
-  name: 'Cardiovascular System',
-  tagline: 'one line shown in the UI',
-  color: '#e63946',              // UI accent for this system (panel + highlight)
-  order: 2,
+  id: 'cardiovascular',          // id estável em inglês, kebab-case (vai para o save)
+  name: 'Sistema Cardiovascular',
+  tagline: 'Uma frase curta mostrada no painel',
+  intro: '2 ou 3 frases explicando para que serve o sistema como um todo.',
+  color: '#e63946',              // cor de destaque na interface
+  order: 2,                      // ordem no painel
+  hiddenByDefault: false,        // true = começa oculto (ex.: músculos cobrem os órgãos)
+  bncc: ['EF05CI07'],            // habilidades da BNCC relacionadas (opcional)
+  glossary: [                    // 3 a 6 termos difíceis usados nos textos
+    { term: 'Artéria', def: 'Vaso que leva o sangue do coração para o corpo.' },
+  ],
   parts: [
     {
-      id: 'heart',               // kebab-case, stable, exactly as given
-      name: 'Heart',
-      build() {                  // MUST return a THREE.Object3D positioned in body space
+      id: 'heart',               // kebab-case, estável; NÃO mude ids existentes
+      name: 'Coração',
+      build() {                  // DEVE retornar um THREE.Object3D já posicionado
         const heart = ellipsoidMesh(0.048, 0.062, 0.045, '#c0392b')
         place(heart, BODY.heart.x, BODY.heart.y, BODY.heart.z, { z: -0.35 })
         return group(heart)
       },
       info: {
-        function: '2-3 plain sentences on what it does and why it matters.',
-        facts: ['fact 1', 'fact 2', 'fact 3'],
-        bioengineering: '2-3 sentences linking this part to real bioengineering work.',
+        function: '2 ou 3 frases simples sobre o que a parte faz e por que importa.',
+        facts: ['curiosidade 1', 'curiosidade 2', 'curiosidade 3'],
+        bioengineering: '2 ou 3 frases ligando a parte a ciência e tecnologia reais.',
+        healthTip: '1 ou 2 frases com um hábito saudável geral ligado a esta parte.',
       },
       quiz: [
-        { question: '...?', choices: ['a', 'b', 'c', 'd'], answer: 0, explain: 'One sentence.' },
-        { question: '...?', choices: ['a', 'b', 'c', 'd'], answer: 2, explain: 'One sentence.' },
+        { question: '...?', choices: ['a', 'b', 'c', 'd'], answer: 0, explain: 'Uma frase.' },
+        { question: '...?', choices: ['a', 'b', 'c', 'd'], answer: 2, explain: 'Uma frase.' },
+        { question: '...?', choices: ['a', 'b', 'c', 'd'], answer: 1, explain: 'Uma frase.' },
       ],
     },
   ],
 }
 ```
 
-## Helper API (src/systems/helpers.js)
+## API dos helpers (`src/systems/helpers.js`)
 
-- `BODY` — landmark constants (head, brain, neckBase/neckTop, shoulders, elbows,
+- `BODY`: pontos de referência (head, brain, neckBase/neckTop, shoulders, elbows,
   wrists, chest, heart, lungL/lungR, diaphragmY, abdomen, stomach, liver, pancreas,
   kidneyL/kidneyR, pelvis, bladder, spineZ, spineTopY, spineBottomY, hips, knees, ankles).
-  Side suffixes are anatomical: `lungR` is the body's right lung (negative x).
-- `v3(p)` — {x,y,z} or Vector3 in, new Vector3 out.
-- `organMaterial(color, {roughness, metalness, flatShading})` — standard organ material.
-- `sphereMesh(r, color, opts)` — opts pass through to SphereGeometry
+  Os sufixos de lado são anatômicos: `lungR` é o pulmão direito do corpo (x negativo).
+- `v3(p)`: recebe {x,y,z} ou Vector3 e devolve um novo Vector3.
+- `organMaterial(color, {roughness, metalness, flatShading})`: material padrão de órgão.
+- `sphereMesh(r, color, opts)`: opts vão para SphereGeometry
   (widthSegments, heightSegments, phiStart, phiLength, thetaStart, thetaLength).
-- `ellipsoidMesh(rx, ry, rz, color, opts)` — unit sphere scaled to the radii.
-- `tubeMesh(points, radius, color, opts)` — smooth CatmullRom tube through an array
-  of {x,y,z} points. opts: tubularSegments, radialSegments, tension.
-- `capsuleMesh(p1, p2, radius, color, opts)` — capsule between two points.
-- `latheMesh(profile, color, opts)` — profile = [[radius, y], ...] revolved around the
-  local y axis. Built at the origin; position it with place().
-- `torusMesh(R, r, color, arc, opts)` — ring or arc; lies in the local XY plane,
-  so rotate it (e.g. rotation.x = Math.PI / 2) to lay it flat.
+- `ellipsoidMesh(rx, ry, rz, color, opts)`: esfera unitária escalada pelos raios.
+- `tubeMesh(points, radius, color, opts)`: tubo suave (CatmullRom) passando por uma lista
+  de pontos {x,y,z}. opts: tubularSegments, radialSegments, tension.
+- `capsuleMesh(p1, p2, radius, color, opts)`: cápsula entre dois pontos.
+- `latheMesh(profile, color, opts)`: profile = [[raio, y], ...] girado em torno do eixo y
+  local. Criado na origem; posicione com `place()`.
+- `torusMesh(R, r, color, arc, opts)`: anel ou arco no plano XY local; gire para deitar.
 - `coneMesh(r, h, color, opts)`.
-- `place(obj, x, y, z, {x, y, z})` — position plus optional Euler rotation in radians; returns obj.
-- `group(...children)` — new THREE.Group containing the children.
+- `place(obj, x, y, z, {x, y, z})`: posição e rotação de Euler opcional em radianos.
+- `group(...children)`: novo THREE.Group com os filhos.
 
-## Geometry rules
+## Regras de geometria
 
-- Build everything from the helpers above. No MeshBasicMaterial, Points, Lines, or textures.
-- Every mesh keeps its own material (the helpers already do this). Never share one
-  material instance across parts; the engine mutates materials for highlighting.
-- Stylized but recognizable: a clean educational illustration, not a medical scan.
-- Use natural organ colors per part. The system `color` is only the UI accent.
-- Keep torso organs inside the body envelope: roughly |x| < 0.18, 0.85 < y < 1.45,
-  |z| < 0.13. Limb structures follow the limb landmarks. Nothing below y = 0.
-- Paired structures (lungs as two parts is the exception; kidneys, limbs, vessel
-  pairs) belong to ONE part containing both sides unless the part list says otherwise.
-- Keep it light: under ~40 meshes per system, modest segment counts
-  (tubes at most 64 tubular segments).
-- `build()` must be synchronous and deterministic, and must not touch the scene,
-  lights, camera, or DOM.
+- Construa tudo com os helpers acima. Sem MeshBasicMaterial, Points, Lines ou texturas.
+- Cada mesh tem o próprio material (os helpers já fazem isso). Nunca compartilhe um
+  material entre partes; o motor altera os materiais para destacar.
+- Estilizado, mas reconhecível: uma ilustração didática limpa, não um exame médico.
+- Use cores naturais para cada órgão. A `color` do sistema é só o destaque da interface.
+- Órgãos do tronco ficam dentro do corpo: aproximadamente |x| < 0,18, 0,85 < y < 1,45,
+  |z| < 0,13. Estruturas dos membros seguem os pontos dos membros. Nada abaixo de y = 0.
+- Estruturas em par (rins, membros, pares de vasos) formam UMA parte com os dois lados,
+  a menos que a lista de partes diga o contrário (os pulmões são a exceção).
+- Mantenha leve: no máximo ~60 meshes por sistema (de preferência menos de 40), poucos segmentos
+  (tubos com no máximo 64 segmentos).
+- `build()` deve ser síncrono e determinístico e não pode mexer na cena, nas luzes,
+  na câmera ou no DOM.
 
-## Content rules
+## Regras de conteúdo
 
-The player is an adult beginner, a former software engineer who wants to move
-into bioengineering.
+O público são **estudantes de 10 a 15 anos** (do 5º ao 9º ano do Ensino Fundamental),
+estudando em português do Brasil.
 
-- `info.function`: 2-3 short sentences, plain language.
-- `info.facts`: exactly 3 short facts. Only well-established figures
-  (e.g. "the heart beats about 100,000 times a day"). Nothing obscure or contested.
-- `info.bioengineering`: 2-3 sentences tying the part to real bioengineering:
-  implants, prosthetics, tissue engineering, dialysis, stents, neural interfaces,
-  lab-grown organs, biosensors.
-- `quiz`: exactly 2 MCQs per part. 4 choices, one clearly correct (`answer` = its
-  index), plausible but wrong distractors, `explain` = 1 sentence.
-- Tone: concrete, friendly, no hype, no medical advice, NO em dashes anywhere.
+- Escreva em **português do Brasil**, com frases curtas e vocabulário do dia a dia.
+  Use "você". Explique todo termo técnico na primeira vez que aparecer
+  (ou coloque-o no `glossary` do sistema).
+- Use comparações concretas que uma criança entende ("do tamanho do seu punho",
+  "como uma esponja", "como um filtro de piscina").
+- Números no formato brasileiro: vírgula decimal ("2,5 centímetros"), ponto para milhar
+  ("100.000 vezes"), unidades por extenso ou no SI.
+- `info.function`: 2 ou 3 frases curtas.
+- `info.facts`: exatamente 3 curiosidades curtas. Só dados bem estabelecidos e
+  arredondados ("o coração bate cerca de 100.000 vezes por dia"). Nada obscuro ou polêmico.
+- `info.bioengineering`: 2 ou 3 frases ligando a parte a ciência e tecnologia reais:
+  próteses, marca-passo, hemodiálise, transplante, órgãos impressos em 3D, sensores,
+  exames de imagem. Mostre que cientistas e engenheiros brasileiros e do mundo todo
+  trabalham com isso, sem exagero e sem prometer curas.
+- `info.healthTip`: 1 ou 2 frases com um hábito saudável **geral** (beber água, dormir
+  bem, se mexer, usar capacete, lavar as mãos, comer frutas e verduras, não fumar,
+  boa postura). Nunca dê conselho médico, diagnóstico, dose de remédio ou dieta.
+- `quiz`: exatamente 3 perguntas de múltipla escolha por parte. 4 alternativas, só uma
+  claramente correta (`answer` = índice dela), distratores plausíveis, `explain` com
+  1 frase. As alternativas são embaralhadas pelo jogo, então não use
+  "todas as anteriores" nem "nenhuma das anteriores". Varie o tipo: função, localização,
+  curiosidade, ligação com outro sistema.
+- `glossary`: 3 a 6 termos por sistema, cada um com definição de 1 frase.
+- Tom: acolhedor, curioso e respeitoso, sem infantilizar. Nada de sustos, sangue
+  explícito ou doenças graves contadas de forma assustadora.
+- Assuntos do corpo são tratados com naturalidade e linguagem científica adequada à idade.
+- **Não use travessão (—)**; prefira vírgula, dois-pontos ou ponto.
 
-## Verify before you finish
+## Verifique antes de terminar
 
-From the project root run:
+Na raiz do projeto, rode:
 
 ```
 node --input-type=module --check < src/systems/<id>.js
+npm test
 ```
 
-and fix any syntax errors before returning.
+e corrija qualquer erro antes de entregar. O teste `tests/content.test.js` confere
+automaticamente as regras de conteúdo acima.

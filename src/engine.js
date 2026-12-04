@@ -3,6 +3,10 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 
 const NO_RAYCAST = () => {}
 
+// Respeita quem pediu ao sistema operacional para reduzir animações.
+const prefersReducedMotion = () =>
+  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
 export function createEngine(container) {
   const scene = new THREE.Scene()
   scene.background = new THREE.Color(0x0a0d14)
@@ -24,7 +28,7 @@ export function createEngine(container) {
   controls.minDistance = 0.22
   controls.maxDistance = 4.5
   controls.maxPolarAngle = 1.72
-  controls.autoRotate = true
+  controls.autoRotate = !prefersReducedMotion()
   controls.autoRotateSpeed = 0.6
 
   scene.add(new THREE.HemisphereLight(0x93b4e0, 0x3a3442, 0.85))
@@ -57,7 +61,7 @@ export function createEngine(container) {
 
   buildShell(scene)
 
-  // ---------- parts registry ----------
+  // ---------- registro das partes ----------
   const entries = new Map()
   const systemGroups = new Map()
 
@@ -85,12 +89,13 @@ export function createEngine(container) {
         entries.set(key2, { key: key2, system: sys, part, object, meshes })
         g.add(object)
       }
+      if (sys.hiddenByDefault) g.visible = false
       systemGroups.set(sys.id, g)
       scene.add(g)
     }
   }
 
-  // ---------- highlight / dim ----------
+  // ---------- destacar / esmaecer ----------
   function setEmissive(entry, hex, intensity) {
     for (const m of entry.meshes) {
       if (!m.material.emissive) continue
@@ -145,11 +150,17 @@ export function createEngine(container) {
     }
   }
 
-  // ---------- visibility ----------
+  // ---------- visibilidade ----------
   const setSystemVisible = (id, v) => { const g = systemGroups.get(id); if (g) g.visible = v }
   const isSystemVisible = id => systemGroups.get(id)?.visible ?? false
   const soloSystem = id => { for (const [sid, g] of systemGroups) g.visible = sid === id }
-  const showAllSystems = () => { for (const g of systemGroups.values()) g.visible = true }
+  // "Mostrar todos" respeita os sistemas que começam ocultos (ex.: músculos cobrem os órgãos).
+  const showAllSystems = ({ includeHidden = false } = {}) => {
+    for (const [sid, g] of systemGroups) {
+      const sys = [...entries.values()].find(e => e.system.id === sid)?.system
+      g.visible = includeHidden || !sys?.hiddenByDefault
+    }
+  }
   const getVisibility = () => {
     const o = {}
     for (const [sid, g] of systemGroups) o[sid] = g.visible
@@ -159,7 +170,7 @@ export function createEngine(container) {
     for (const [sid, g] of systemGroups) if (sid in map) g.visible = map[sid]
   }
 
-  // ---------- picking ----------
+  // ---------- seleção por clique (raycast) ----------
   const raycaster = new THREE.Raycaster()
   const pointer = new THREE.Vector2()
 
@@ -186,7 +197,7 @@ export function createEngine(container) {
     return null
   }
 
-  // ---------- camera focus ----------
+  // ---------- foco da câmera ----------
   let tween = null
 
   function flyTo(center, dist) {
@@ -196,7 +207,7 @@ export function createEngine(container) {
     else dir.normalize()
     tween = {
       t0: performance.now(),
-      dur: 750,
+      dur: prefersReducedMotion() ? 1 : 750,
       fromT: controls.target.clone(),
       toT: center.clone(),
       fromP: camera.position.clone(),
@@ -220,7 +231,7 @@ export function createEngine(container) {
 
   const resetView = () => flyTo(new THREE.Vector3(0, 1.12, 0), 2.2)
 
-  // ---------- quiz feedback flash ----------
+  // ---------- brilho de resposta do quiz ----------
   function flash(key2, hex, ms = 1000) {
     const entry = entries.get(key2)
     if (!entry) return
@@ -228,28 +239,35 @@ export function createEngine(container) {
     setTimeout(() => { if (entry !== selected) resetEmissive(entry) }, ms)
   }
 
-  // ---------- input ----------
+  // ---------- entrada (mouse e toque) ----------
   let downAt = null
   renderer.domElement.addEventListener('pointerdown', e => {
     controls.autoRotate = false
     tween = null
-    downAt = { x: e.clientX, y: e.clientY, t: performance.now() }
+    downAt = { x: e.clientX, y: e.clientY, t: performance.now(), touch: e.pointerType === 'touch' }
   })
   renderer.domElement.addEventListener('pointerup', e => {
     if (!downAt) return
     const moved = Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y)
     const dt = performance.now() - downAt.t
+    const touch = downAt.touch
+    // No toque o dedo treme mais e o toque dura mais: tolerância maior.
     downAt = null
-    if (moved > 6 || dt > 400) return
+    if (moved > (touch ? 12 : 6) || dt > (touch ? 600 : 400)) return
     api.onPartClick?.(entryAt(e.clientX, e.clientY))
   })
+  renderer.domElement.addEventListener('pointerleave', () => {
+    hover(null)
+    api.onPartHover?.(null)
+  })
   renderer.domElement.addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch') return // sem "passar o mouse" no celular
     const entry = entryAt(e.clientX, e.clientY)
     hover(entry)
     api.onPartHover?.(entry, e)
   })
 
-  // ---------- loop ----------
+  // ---------- laço de animação ----------
   function animate() {
     requestAnimationFrame(animate)
     const t = performance.now()
@@ -286,13 +304,14 @@ export function createEngine(container) {
     select, focusOn, focusSystem, resetView, flash,
     setSystemVisible, isSystemVisible, soloSystem, showAllSystems, getVisibility, setVisibility,
     getEntry: key2 => entries.get(key2),
+    setAutoRotate: on => { controls.autoRotate = on && !prefersReducedMotion() },
     onPartClick: null,
     onPartHover: null,
   }
   return api
 }
 
-// Translucent glass body the organs sit inside.
+// Corpo de "vidro" translúcido onde os órgãos ficam.
 function buildShell(scene) {
   const front = new THREE.MeshStandardMaterial({
     color: 0x9cc3e8, transparent: true, opacity: 0.07,
@@ -326,20 +345,20 @@ function buildShell(scene) {
     add(geo, mid.x, mid.y, mid.z, quat)
   }
 
-  // head + neck
+  // cabeça + pescoço
   add(new THREE.SphereGeometry(0.115, 28, 20).scale(1, 1.15, 1.05), 0, 1.6, 0)
   cap([0, 1.43, 0], [0, 1.53, 0], 0.055)
-  // torso
+  // tronco
   add(new THREE.SphereGeometry(1, 28, 20).scale(0.185, 0.205, 0.125), 0, 1.26, 0)
   add(new THREE.SphereGeometry(1, 24, 18).scale(0.155, 0.15, 0.11), 0, 1.05, 0)
   add(new THREE.SphereGeometry(1, 24, 18).scale(0.17, 0.125, 0.115), 0, 0.93, 0)
-  // shoulders + arms
+  // ombros + braços
   for (const s of [1, -1]) {
     add(new THREE.SphereGeometry(0.06, 18, 14), s * 0.19, 1.42, 0)
     cap([s * 0.19, 1.42, 0], [s * 0.235, 1.13, 0.01], 0.047)
     cap([s * 0.235, 1.13, 0.01], [s * 0.255, 0.87, 0.03], 0.037)
     add(new THREE.SphereGeometry(0.045, 16, 12).scale(1, 1.25, 1), s * 0.26, 0.8, 0.045)
-    // legs + feet
+    // pernas + pés
     cap([s * 0.09, 0.9, 0], [s * 0.1, 0.5, 0.02], 0.07)
     cap([s * 0.1, 0.5, 0.02], [s * 0.105, 0.07, 0], 0.05)
     cap([s * 0.105, 0.045, 0], [s * 0.105, 0.045, 0.13], 0.04)

@@ -4,7 +4,7 @@ import {
 
 const BONE = '#ece6d8'
 
-// Rib stack: [y, ring radius]. Widest near the middle of the chest.
+// Pilha de costelas: [y, raio do anel]. Mais larga perto do meio do peito.
 const RIBS = [
   [1.38, 0.100],
   [1.345, 0.122],
@@ -18,14 +18,25 @@ const RIBS = [
 
 export default {
   id: 'skeletal',
-  name: 'Skeletal System',
-  tagline: '206 bones: the frame everything else hangs on',
+  name: 'Sistema Esquelético',
+  tagline: '206 ossos que sustentam e protegem o seu corpo',
+  intro: 'O esqueleto é a estrutura que sustenta o corpo, como as vigas de um prédio. Ele protege órgãos delicados, como o cérebro, o coração e os pulmões, e trabalha junto com os músculos para você se mexer. Os ossos são vivos: crescem, se renovam e até se consertam quando quebram.',
   color: '#d9d4c5',
   order: 1,
+  hiddenByDefault: false,
+  bncc: ['EF06CI09'],
+  glossary: [
+    { term: 'Articulação', def: 'Lugar onde dois ou mais ossos se encontram, como o joelho e o cotovelo.' },
+    { term: 'Vértebra', def: 'Cada um dos pequenos ossos empilhados que formam a coluna vertebral.' },
+    { term: 'Cartilagem', def: 'Tecido firme e flexível, mais macio que o osso, que existe no nariz, na orelha e entre alguns ossos.' },
+    { term: 'Medula espinal', def: 'Cordão de nervos que passa por dentro da coluna e leva mensagens entre o cérebro e o corpo.' },
+    { term: 'Sutura', def: 'Encaixe firme, parecido com um zíper, que une os ossos do crânio.' },
+    { term: 'Prótese', def: 'Peça criada por engenheiros e médicos para substituir uma parte do corpo que falta ou não funciona bem.' },
+  ],
   parts: [
     {
       id: 'skull',
-      name: 'Skull',
+      name: 'Crânio',
       build() {
         const cranium = sphereMesh(0.10, BONE)
         cranium.scale.set(1, 1.08, 1.12)
@@ -35,32 +46,39 @@ export default {
         return group(cranium, jaw)
       },
       info: {
-        function: 'The skull is a rigid case that protects the brain and gives the face its shape. It houses the eyes, ears, and nasal passages, and anchors the muscles you use to chew and make expressions. Only the lower jaw moves freely; the rest is locked together.',
+        function: 'O crânio é como um capacete de osso que protege o cérebro e dá forma ao rosto. Ele abriga os olhos, a parte interna das orelhas e o nariz, e segura os músculos que você usa para mastigar e fazer caretas. Só a mandíbula, o osso do queixo, se mexe livremente.',
         facts: [
-          'An adult skull is made of 22 bones, most of them fused at rigid joints called sutures.',
-          'The mandible, the lower jaw, is the only large skull bone that moves freely.',
-          'Babies are born with soft gaps between skull bones called fontanelles, which let the head flex during birth.',
+          'O crânio de um adulto tem 22 ossos, quase todos unidos por encaixes firmes chamados suturas.',
+          'A mandíbula é o único osso grande do crânio que se mexe: é ela que abre e fecha a boca.',
+          'Os bebês nascem com partes moles entre os ossos do crânio, a famosa moleira, que endurecem nos primeiros anos de vida.',
         ],
-        bioengineering: 'Surgeons repair skull defects with patient-specific implants, 3D printed in titanium or PEEK plastic directly from the patient CT scan. The skull is also a mounting point for devices: bone-anchored hearing aids and cochlear implant housings are fixed into skull bone, which fuses with titanium in a process called osseointegration.',
+        bioengineering: 'Quando uma pessoa perde um pedaço do crânio em um acidente, médicos podem usar uma placa feita sob medida, impressa em 3D a partir de uma tomografia. No Brasil, o Centro de Tecnologia da Informação Renato Archer, em Campinas, imprime modelos 3D de crânios para ajudar cirurgiões a planejar operações. Alguns aparelhos de audição também são presos no osso do crânio, que se une ao titânio com o tempo.',
+        healthTip: 'Use capacete sempre que andar de bicicleta, skate ou patins. Ele ajuda o crânio a proteger o seu cérebro em uma queda.',
       },
       quiz: [
         {
-          question: 'Which skull bone can move freely?',
-          choices: ['The frontal bone', 'The mandible (lower jaw)', 'The parietal bone', 'The occipital bone'],
+          question: 'Qual osso do crânio consegue se mexer livremente?',
+          choices: ['O osso da testa', 'A mandíbula', 'O osso do topo da cabeça', 'O osso da nuca'],
           answer: 1,
-          explain: 'The mandible hinges at the jaw joint; the other skull bones are fused together at sutures.',
+          explain: 'A mandíbula se articula perto da orelha e abre a boca; os outros ossos do crânio ficam unidos.',
         },
         {
-          question: 'What are the rigid joints between most adult skull bones called?',
-          choices: ['Tendons', 'Fontanelles', 'Sutures', 'Cartilage discs'],
+          question: 'Como se chamam os encaixes firmes que unem a maioria dos ossos do crânio de um adulto?',
+          choices: ['Tendões', 'Moleiras', 'Suturas', 'Discos de cartilagem'],
           answer: 2,
-          explain: 'Sutures are the interlocking fibrous joints that fuse the skull bones together; fontanelles are the soft gaps in infants before fusion.',
+          explain: 'As suturas são encaixes firmes entre os ossos do crânio; a moleira é a parte mole que existe só nos bebês.',
+        },
+        {
+          question: 'Qual órgão o crânio protege principalmente?',
+          choices: ['O cérebro', 'O coração', 'O estômago', 'Os pulmões'],
+          answer: 0,
+          explain: 'O crânio forma uma caixa dura em volta do cérebro, que é muito delicado.',
         },
       ],
     },
     {
       id: 'spine',
-      name: 'Spine',
+      name: 'Coluna vertebral',
       build() {
         const parts = []
         const count = 18
@@ -81,32 +99,44 @@ export default {
         return group(...parts)
       },
       info: {
-        function: 'The spine is a stack of small bones that holds up your head and trunk while still letting you bend and twist. Each vertebra has a hole in it, and stacked together they form a bony canal that protects the spinal cord. Cartilage discs between the vertebrae work as shock absorbers.',
+        function: 'A coluna vertebral é uma pilha de ossinhos, as vértebras, que segura a cabeça e o tronco e ainda deixa você se curvar e girar. Cada vértebra tem um furo no meio, e juntas elas formam um túnel que protege a medula espinal. Entre as vértebras há discos de cartilagem que funcionam como amortecedores.',
         facts: [
-          'The spine has 7 cervical, 12 thoracic, and 5 lumbar vertebrae, plus the fused sacrum and coccyx below them.',
-          'Intervertebral discs of cartilage sit between the vertebrae and cushion every step you take.',
-          'Almost all mammals, from mice to giraffes, have exactly 7 neck vertebrae.',
+          'A coluna tem 7 vértebras no pescoço, 12 nas costas e 5 na parte de baixo, além do sacro e do cóccix.',
+          'Os discos entre as vértebras amortecem o impacto de cada passo, como a mola de um tênis.',
+          'Quase todos os mamíferos, do rato à girafa, têm 7 vértebras no pescoço. A da girafa só é bem maior!',
         ],
-        bioengineering: 'Worn-out discs can be replaced with artificial disc implants, or vertebrae can be locked together with titanium screws and rods in spinal fusion. The spinal cord inside makes this region a hotspot for neural engineering: implanted spinal cord stimulators treat chronic pain, and research electrode arrays have restored stepping movement after paralysis.',
+        bioengineering: 'Quando um disco da coluna se desgasta, cirurgiões podem trocá-lo por um disco artificial ou prender vértebras com parafusos de titânio. Cientistas também estudam implantes elétricos na medula espinal que, em pesquisas, já ajudaram algumas pessoas com paralisia a dar passos com apoio. É uma área em que medicina e engenharia trabalham lado a lado.',
+        healthTip: 'Sente com as costas apoiadas e não carregue a mochila em um ombro só. Usar as duas alças divide o peso e ajuda a sua coluna.',
       },
       quiz: [
         {
-          question: 'What runs through the canal formed by the stacked vertebrae?',
-          choices: ['The aorta', 'The esophagus', 'The spinal cord', 'The windpipe'],
-          answer: 2,
-          explain: 'The vertebral holes line up into a canal that surrounds and protects the spinal cord.',
+          question: 'O que passa pelo túnel formado pelas vértebras empilhadas?',
+          choices: ['A aorta', 'O esôfago', 'A traqueia', 'A medula espinal'],
+          answer: 3,
+          explain: 'Os furos das vértebras se alinham e formam um túnel que protege a medula espinal.',
         },
         {
-          question: 'How many vertebrae are in the human neck?',
+          question: 'Quantas vértebras existem no pescoço humano?',
           choices: ['5', '7', '10', '12'],
           answer: 1,
-          explain: 'Humans have 7 cervical vertebrae, the same number as almost all other mammals.',
+          explain: 'Temos 7 vértebras no pescoço, o mesmo número de quase todos os mamíferos, inclusive a girafa.',
+        },
+        {
+          question: 'Para que servem os discos de cartilagem entre as vértebras?',
+          choices: [
+            'Para produzir sangue',
+            'Para amortecer impactos',
+            'Para guardar gordura',
+            'Para levar ar aos pulmões',
+          ],
+          answer: 1,
+          explain: 'Os discos funcionam como amortecedores, protegendo as vértebras quando você anda, corre e pula.',
         },
       ],
     },
     {
       id: 'ribcage',
-      name: 'Ribcage',
+      name: 'Caixa torácica',
       build() {
         const parts = []
         const arc = 3.4
@@ -115,8 +145,8 @@ export default {
             tubularSegments: 40,
             radialSegments: 8,
           })
-          // Spin the arc in its own plane so the gap ends up centered on +y,
-          // which becomes world +z (the front) after the x rotation below.
+          // Gira o arco no próprio plano para a abertura ficar centrada em +y,
+          // que vira +z do mundo (a frente) depois da rotação em x abaixo.
           rib.geometry.rotateZ(-Math.PI / 2 - arc / 2)
           rib.scale.set(1, 0.72, 1)
           place(rib, 0, y, -0.01, { x: Math.PI / 2 })
@@ -132,40 +162,47 @@ export default {
         return group(...parts)
       },
       info: {
-        function: 'The ribcage is a flexible bony cage that shields the heart and lungs. It is not rigid: the ribs swing up and outward when you inhale, expanding the chest and helping pull air into the lungs. It also anchors the muscles of breathing and posture.',
+        function: 'A caixa torácica é uma gaiola de ossos que protege o coração e os pulmões. Ela é formada pelas costelas, pelo esterno, o osso no meio do peito, e por parte da coluna. Ela não é dura como uma caixa: as costelas sobem e se abrem quando você puxa o ar, ajudando a respiração.',
         facts: [
-          'Humans typically have 12 pairs of ribs, 24 ribs in total.',
-          'The top 7 pairs connect to the sternum through cartilage and are called true ribs.',
-          'The lowest 2 pairs attach only to the spine and are called floating ribs.',
+          'A maioria das pessoas tem 12 pares de costelas, ou seja, 24 costelas no total.',
+          'Os 7 primeiros pares se ligam ao esterno por cartilagem e são chamados de costelas verdadeiras.',
+          'Os 2 últimos pares se prendem só na coluna e são chamados de costelas flutuantes.',
         ],
-        bioengineering: 'After tumor surgery removes part of the chest wall, patients have received 3D-printed titanium sternum and rib implants custom built from their CT scans. Designing these is a classic bioengineering problem: the implant must be stiff enough to protect the heart yet flexible enough to move with every breath.',
+        bioengineering: 'Pacientes que perderam parte do peito em uma cirurgia já receberam costelas e esternos de titânio impressos em 3D, feitos sob medida a partir de exames de imagem. O desafio dos engenheiros é criar uma peça forte para proteger o coração, mas que se mova junto com cada respiração.',
+        healthTip: 'Respire fundo algumas vezes e sinta suas costelas se abrindo. Correr, nadar e brincar fortalecem os músculos que movem a caixa torácica.',
       },
       quiz: [
         {
-          question: 'How many pairs of ribs do humans typically have?',
-          choices: ['8', '10', '12', '16'],
-          answer: 2,
-          explain: 'The typical human ribcage has 12 pairs of ribs, so 24 ribs in total.',
+          question: 'Quantos pares de costelas a maioria das pessoas tem?',
+          choices: ['8', '10', '16', '12'],
+          answer: 3,
+          explain: 'A caixa torácica costuma ter 12 pares de costelas, ou seja, 24 costelas.',
         },
         {
-          question: 'Why are the lowest two rib pairs called floating ribs?',
+          question: 'Por que os dois últimos pares de costelas são chamados de flutuantes?',
           choices: [
-            'They move the most during breathing',
-            'They attach to the spine but not to the sternum',
-            'They are not attached to any other bone',
-            'They are made entirely of cartilage',
+            'Porque são as que mais se mexem na respiração',
+            'Porque se prendem na coluna, mas não no esterno',
+            'Porque não estão presas a nenhum osso',
+            'Porque são feitas só de cartilagem',
           ],
           answer: 1,
-          explain: 'Floating ribs anchor to the vertebrae at the back but have no connection to the sternum at the front.',
+          explain: 'As costelas flutuantes se prendem às vértebras nas costas, mas não chegam até o esterno na frente.',
+        },
+        {
+          question: 'Quais órgãos a caixa torácica protege?',
+          choices: ['Coração e pulmões', 'Rins e bexiga', 'Cérebro e olhos', 'Estômago e intestino'],
+          answer: 0,
+          explain: 'As costelas formam uma gaiola em volta do coração e dos pulmões, ligando os sistemas esquelético, cardiovascular e respiratório.',
         },
       ],
     },
     {
       id: 'pelvis',
-      name: 'Pelvis',
+      name: 'Pelve',
       build() {
         const ring = torusMesh(0.12, 0.025, BONE)
-        ring.scale.set(1, 0.8, 1) // local y maps to world z after the x rotation
+        ring.scale.set(1, 0.8, 1) // o y local vira o z do mundo depois da rotação em x
         place(ring, 0, 0.93, -0.01, { x: Math.PI / 2 })
         const wingL = ellipsoidMesh(0.05, 0.07, 0.03, BONE)
         place(wingL, 0.11, 0.97, -0.03)
@@ -174,51 +211,58 @@ export default {
         return group(ring, wingL, wingR)
       },
       info: {
-        function: 'The pelvis is the bony ring that connects the spine to the legs. Every time you stand or walk, it transfers the weight of your upper body into your thigh bones. Its bowl shape also supports the bladder and intestines and anchors the powerful hip muscles.',
+        function: 'A pelve, também chamada de bacia, é um anel de ossos que liga a coluna às pernas. Quando você fica em pé ou anda, ela passa o peso da parte de cima do corpo para os ossos das coxas. Seu formato de tigela também apoia a bexiga e o intestino.',
         facts: [
-          'Each hip bone starts as 3 separate bones, the ilium, ischium, and pubis, which fuse together during adolescence.',
-          'The hip socket, called the acetabulum, forms exactly where those 3 bones meet.',
-          'The female pelvis is typically wider and shallower than the male pelvis, which makes childbirth possible.',
+          'Cada osso do quadril começa como 3 ossos separados, o ílio, o ísquio e o púbis, que se unem na adolescência.',
+          'O encaixe do quadril, onde entra a cabeça do fêmur, fica exatamente onde esses 3 ossos se encontram.',
+          'A pelve feminina costuma ser mais larga e mais aberta que a masculina, o que permite a passagem do bebê no parto.',
         ],
-        bioengineering: 'Total hip replacement is one of the most successful implants in medicine: a metal cup lines the pelvic socket and pairs with a ceramic or polished metal ball on the femur. For patients who lose pelvic bone to cancer, engineers now design one-off 3D-printed titanium implants that bolt into the remaining bone and recreate the hip socket.',
+        bioengineering: 'A prótese de quadril é um dos implantes de maior sucesso da medicina: uma peça em forma de taça fica na pelve e se encaixa em uma bola de cerâmica ou metal presa ao fêmur. Engenheiros escolhem materiais que deslizam bem e duram muitos anos dentro do corpo, permitindo que a pessoa volte a andar sem dor.',
+        healthTip: 'Alongar e se mexer todos os dias mantém o quadril flexível. Depois de muito tempo sentado, levante e dê uma caminhada.',
       },
       quiz: [
         {
-          question: 'What is the main mechanical job of the pelvis?',
+          question: 'Qual é o principal trabalho da pelve?',
           choices: [
-            'Pumping blood to the legs',
-            'Transferring upper-body weight into the legs',
-            'Producing red blood cells for the brain',
-            'Protecting the lungs',
+            'Bombear sangue para as pernas',
+            'Produzir o ar que respiramos',
+            'Passar o peso do tronco para as pernas',
+            'Proteger os pulmões',
           ],
-          answer: 1,
-          explain: 'The pelvis is the load-bearing link that routes the weight of the trunk into the thigh bones when you stand and walk.',
+          answer: 2,
+          explain: 'A pelve é a ponte que leva o peso do tronco até os ossos das coxas quando você fica em pé e anda.',
         },
         {
-          question: 'The hip socket forms where which three bones meet?',
+          question: 'O encaixe do quadril se forma onde quais três ossos se encontram?',
           choices: [
-            'Femur, tibia, and fibula',
-            'Sacrum, coccyx, and lumbar spine',
-            'Radius, ulna, and humerus',
-            'Ilium, ischium, and pubis',
+            'Fêmur, tíbia e fíbula',
+            'Sacro, cóccix e vértebras',
+            'Rádio, ulna e úmero',
+            'Ílio, ísquio e púbis',
           ],
           answer: 3,
-          explain: 'The acetabulum sits at the junction of the ilium, ischium, and pubis, which fuse into one hip bone.',
+          explain: 'O ílio, o ísquio e o púbis se unem e formam juntos o encaixe do quadril.',
+        },
+        {
+          question: 'Qual destes órgãos fica apoiado na tigela formada pela pelve?',
+          choices: ['O coração', 'A bexiga', 'O cérebro', 'A tireoide'],
+          answer: 1,
+          explain: 'A bexiga fica na parte de baixo da barriga, apoiada e protegida pelos ossos da pelve.',
         },
       ],
     },
     {
       id: 'arm-bones',
-      name: 'Arm Bones',
+      name: 'Ossos do braço',
       build() {
         const parts = []
         for (const s of [1, -1]) {
           const shoulder = s > 0 ? BODY.shoulderL : BODY.shoulderR
           const elbow = s > 0 ? BODY.elbowL : BODY.elbowR
           const wrist = s > 0 ? BODY.wristL : BODY.wristR
-          // Humerus
+          // Úmero
           parts.push(capsuleMesh(shoulder, elbow, 0.016, BONE))
-          // Radius and ulna, slightly split in z
+          // Rádio e ulna, levemente separados em z
           parts.push(capsuleMesh(
             { x: elbow.x, y: elbow.y, z: elbow.z + 0.008 },
             { x: wrist.x, y: wrist.y, z: wrist.z + 0.008 },
@@ -231,7 +275,7 @@ export default {
             0.009,
             BONE,
           ))
-          // Hand
+          // Mão
           const hand = ellipsoidMesh(0.03, 0.05, 0.02, BONE)
           place(hand, s * 0.26, 0.81, 0.05)
           parts.push(hand)
@@ -239,64 +283,71 @@ export default {
         return group(...parts)
       },
       info: {
-        function: 'The arm bones are a chain of levers that let you reach, lift, and rotate your hand. The humerus runs from shoulder to elbow, then the radius and ulna run side by side to the wrist. Because the radius can roll around the ulna, you can flip your palm up or down without moving your shoulder.',
+        function: 'Os ossos do braço funcionam como alavancas que deixam você alcançar, levantar e girar a mão. O úmero vai do ombro ao cotovelo, e o rádio e a ulna vão lado a lado do cotovelo ao punho. Como o rádio gira em volta da ulna, você vira a palma da mão para cima ou para baixo sem mexer o ombro.',
         facts: [
-          'The forearm has two bones, the radius and the ulna, which cross over each other when you turn your palm down.',
-          'Each human hand contains 27 bones.',
-          'Hitting your funny bone is actually compressing the ulnar nerve where it passes the elbow, not striking a bone.',
+          'O antebraço tem dois ossos, o rádio e a ulna, que se cruzam quando você vira a palma da mão para baixo.',
+          'Cada mão tem 27 ossos, por isso ela consegue fazer movimentos tão precisos, como escrever.',
+          'Aquele choque quando você bate o cotovelo não vem do osso, e sim de um nervo que passa bem ali.',
         ],
-        bioengineering: 'Modern prosthetic arms are myoelectric: sensors on the remaining limb read electrical signals from muscles and translate them into motor commands for the hand. Some prostheses now anchor directly into the arm bone through osseointegration, where titanium fuses with living bone, instead of using a strap-on socket.',
+        bioengineering: 'Algumas próteses de braço modernas têm sensores que captam os sinais elétricos dos músculos e transformam isso em movimentos da mão robótica. Em vários países, inclusive no Brasil, grupos de voluntários e universidades imprimem mãos mecânicas em 3D, de baixo custo, para crianças. Assim a engenharia ajuda pessoas a pegar objetos e fazer tarefas do dia a dia.',
+        healthTip: 'Ao levantar algo pesado, dobre os joelhos e segure o objeto perto do corpo. Assim braços e coluna trabalham com menos esforço.',
       },
       quiz: [
         {
-          question: 'Which two bones make up the forearm?',
+          question: 'Quais são os dois ossos do antebraço?',
           choices: [
-            'Radius and ulna',
-            'Tibia and fibula',
-            'Humerus and clavicle',
-            'Carpals and tarsals',
+            'Rádio e ulna',
+            'Tíbia e fíbula',
+            'Úmero e clavícula',
+            'Fêmur e patela',
           ],
           answer: 0,
-          explain: 'The radius and ulna run in parallel from the elbow to the wrist.',
+          explain: 'O rádio e a ulna vão lado a lado do cotovelo até o punho.',
         },
         {
-          question: 'What movement lets you turn your palm to face up or down?',
+          question: 'Qual movimento permite virar a palma da mão para cima ou para baixo?',
           choices: [
-            'The humerus bending at its midpoint',
-            'The wrist bones fusing and unfusing',
-            'The radius rotating around the ulna',
-            'The elbow sliding sideways',
+            'O úmero dobrando no meio',
+            'Os ossos do punho se soltando',
+            'O cotovelo deslizando para o lado',
+            'O rádio girando em volta da ulna',
           ],
-          answer: 2,
-          explain: 'The radius pivots around the ulna, rotating the forearm and flipping the palm.',
+          answer: 3,
+          explain: 'O rádio gira em volta da ulna, e isso vira o antebraço e a palma da mão.',
+        },
+        {
+          question: 'Qual osso vai do ombro até o cotovelo?',
+          choices: ['A ulna', 'O úmero', 'O rádio', 'O esterno'],
+          answer: 1,
+          explain: 'O úmero é o osso longo da parte de cima do braço, entre o ombro e o cotovelo.',
         },
       ],
     },
     {
       id: 'leg-bones',
-      name: 'Leg Bones',
+      name: 'Ossos da perna',
       build() {
         const parts = []
         for (const s of [1, -1]) {
           const hip = s > 0 ? BODY.hipL : BODY.hipR
           const knee = s > 0 ? BODY.kneeL : BODY.kneeR
           const ankle = s > 0 ? BODY.ankleL : BODY.ankleR
-          // Femur
+          // Fêmur
           parts.push(capsuleMesh(hip, knee, 0.02, BONE))
-          // Tibia
+          // Tíbia
           parts.push(capsuleMesh(knee, ankle, 0.016, BONE))
-          // Fibula, thinner and offset toward the outside of the leg
+          // Fíbula, mais fina e deslocada para o lado de fora da perna
           parts.push(capsuleMesh(
             { x: knee.x + s * 0.02, y: knee.y, z: knee.z },
             { x: ankle.x + s * 0.02, y: ankle.y, z: ankle.z },
             0.008,
             BONE,
           ))
-          // Kneecap
+          // Patela
           const patella = sphereMesh(0.018, BONE)
           place(patella, knee.x, knee.y, knee.z + 0.035)
           parts.push(patella)
-          // Foot
+          // Pé
           const foot = ellipsoidMesh(0.035, 0.018, 0.09, BONE)
           place(foot, s * 0.105, 0.04, 0.07)
           parts.push(foot)
@@ -304,31 +355,38 @@ export default {
         return group(...parts)
       },
       info: {
-        function: 'The leg bones carry your entire body weight and work as levers for walking, running, and jumping. The femur spans hip to knee, then the tibia takes most of the load down to the ankle while the slimmer fibula stabilizes it from the side. The kneecap shields the knee joint and gives the thigh muscles better leverage.',
+        function: 'Os ossos da perna carregam o peso do corpo inteiro e funcionam como alavancas para andar, correr e pular. O fêmur vai do quadril ao joelho; abaixo dele, a tíbia aguenta quase todo o peso e a fíbula, mais fina, dá firmeza pelo lado. A patela, o osso redondinho do joelho, protege a articulação.',
         facts: [
-          'The femur is the longest and strongest bone in the human body.',
-          'Below the knee, the tibia carries most of the body weight while the fibula bears very little.',
-          'Each foot contains 26 bones.',
+          'O fêmur, o osso da coxa, é o maior e o mais forte osso do corpo humano.',
+          'Abaixo do joelho, a tíbia carrega quase todo o peso, enquanto a fíbula carrega bem pouco.',
+          'Cada pé tem 26 ossos, que trabalham juntos para equilibrar o corpo.',
         ],
-        bioengineering: 'Knee replacement implants resurface the ends of the femur and tibia with metal and plastic, and they are among the most common implants in the world. For amputees, carbon fiber running blades act like springs that store and return energy with each stride, and osseointegrated leg prostheses anchor straight into the femur so no socket is needed.',
+        bioengineering: 'A prótese de joelho cobre as pontas do fêmur e da tíbia com metal e plástico especial, e é um dos implantes mais usados no mundo. Atletas paralímpicos correm com lâminas de fibra de carbono, que funcionam como molas e devolvem energia a cada passada. Engenheiros testam essas peças em laboratório para que fiquem leves, fortes e seguras.',
+        healthTip: 'Pular, correr e brincar ao ar livre deixam os ossos das pernas mais fortes. Uma alimentação variada, com frutas e verduras, também ajuda.',
       },
       quiz: [
         {
-          question: 'Which is the longest and strongest bone in the human body?',
-          choices: ['The tibia', 'The humerus', 'The femur', 'The pelvis'],
-          answer: 2,
-          explain: 'The femur, the thigh bone, is both the longest and the strongest bone in the body.',
+          question: 'Qual é o maior e mais forte osso do corpo humano?',
+          choices: ['A tíbia', 'O úmero', 'A pelve', 'O fêmur'],
+          answer: 3,
+          explain: 'O fêmur, o osso da coxa, é o maior e o mais forte osso do corpo.',
         },
         {
-          question: 'What does the kneecap do?',
+          question: 'Qual é a função da patela?',
           choices: [
-            'It connects the femur directly to the pelvis',
-            'It protects the knee joint and improves thigh-muscle leverage',
-            'It carries most of the body weight below the knee',
-            'It produces the fluid that lubricates the knee',
+            'Ligar o fêmur direto à pelve',
+            'Proteger a articulação do joelho',
+            'Carregar quase todo o peso abaixo do joelho',
+            'Produzir o sangue das pernas',
           ],
           answer: 1,
-          explain: 'The patella shields the front of the knee and acts as a pulley that increases the leverage of the thigh muscles.',
+          explain: 'A patela fica na frente do joelho, protegendo a articulação e ajudando os músculos da coxa.',
+        },
+        {
+          question: 'Quantos ossos existem em cada pé?',
+          choices: ['5', '12', '26', '54'],
+          answer: 2,
+          explain: 'Cada pé tem 26 ossos, o que dá equilíbrio e flexibilidade para andar em vários tipos de chão.',
         },
       ],
     },
