@@ -83,20 +83,62 @@ novos sem mexer no motor.
 - Caminho absoluto no build, o que quebra a publicação no GitHub Pages em subpasta.
 - Documentação só em inglês e voltada ao autor original.
 
-## 4. O que foi feito
+## 4. Comparação com o open-anatomy-3d
+
+Depois da primeira versão, avaliamos o projeto
+[open-anatomy-3d](https://github.com/MervinR07/open-anatomy-3d) para decidir entre
+os dois ou juntar.
+
+| Critério | BodyQuest (original) | open-anatomy-3d |
+| --- | --- | --- |
+| Corpo 3D | Formas simples geradas por código | Modelos anatômicos reais (BodyParts3D e HuBMAP), masculino e feminino |
+| Tamanho | Nenhum arquivo de modelo | ~8 MB por corpo (GLB com compressão meshopt) |
+| Conteúdo educativo | Textos, curiosidades, perguntas | Só nomes em inglês e cores |
+| Jogo | XP, níveis, quiz, conquistas | Nenhum |
+| Licença | MIT | Código MIT, modelos CC BY 4.0 (exige atribuição) |
+
+**Decisão: juntar.** O open-anatomy-3d virou a camada 3D e o BodyQuest continua
+sendo o jogo e o conteúdo. Cada parte do jogo aponta para as estruturas do modelo
+pelo campo `models` (chaves do catálogo). O corpo estilizado antigo ficou como
+**modo leve**, para computadores simples ou internet lenta.
+
+### Desafios técnicos resolvidos
+
+- **O modelo não tem materiais**: as cores vêm do `catalog.json`; a pele recebe
+  um material translúcido com borda (efeito Fresnel) e uma pré-passada de
+  profundidade, para mostrar só a camada externa.
+- **Clique em um modelo de ~1 milhão de triângulos**: `three-mesh-bvh` acelera o
+  raycast. Uma prioridade por tipo (órgão > músculo > vaso/nervo > osso > pele)
+  evita que uma costela "roube" o clique do coração.
+- **Estruturas que o modelo não tem** (tireoide, uretra, linfonodos): desenhadas
+  com formas simples e posicionadas a partir das caixas de outras estruturas
+  (laringe, bexiga, úmero, fêmur...), com a função `anchored(box)`.
+- **Adequação à idade**: o sistema genital fica oculto (`HIDDEN_STRUCTURES`), a
+  pele masculina é alisada na região genital (estilo manequim, `smoothPelvis`) e
+  a uretra que acompanha a bexiga no modelo é recortada (`trimMesh`). Os
+  arquivos originais não mudam: tudo acontece ao carregar.
+- **Nomes repetidos**: o GLB tem um nó de sistema e uma malha chamados `skin`; o
+  carregador renomeia a malha para `skin_1`, então a busca no catálogo ignora o
+  sufixo numérico.
+- **Normais quantizadas**: ao alterar a pele, as normais (Int8) zeravam ao serem
+  recalculadas; agora são recalculadas em Float32.
+- **Atribuição CC BY 4.0**: link "Créditos" sempre visível e texto completo na
+  ajuda e em [NOTICE.md](../NOTICE.md).
+
+## 5. O que foi feito
 
 ### Conteúdo
 - **Tradução e reescrita completa em português do Brasil**, adaptada para 10 a 15 anos:
   frases curtas, comparações do dia a dia, números no formato brasileiro.
-- **8 sistemas e 41 partes** (antes 6 e 34):
-  - novo **Sistema Muscular** (bíceps e tríceps, peitorais, abdominais, coxas, panturrilhas),
-    que começa oculto para não cobrir os órgãos internos;
-  - novo **Sistema Endócrino** (hipófise, tireoide e suprarrenais, que saíram do urinário).
-- **3 perguntas por parte** (123 no total, antes 68).
+- **10 sistemas e 54 partes** (antes 6 e 34). Novos: **muscular**, **endócrino**
+  (as suprarrenais saíram do urinário), **órgãos dos sentidos** e
+  **imunológico/linfático**. Novas partes como vesícula biliar, faringe, boca,
+  glúteos e cintura escapular.
+- **3 perguntas por parte** (162 no total, antes 68).
 - Seção **"Cuide-se"** em cada parte, com um hábito saudável geral (sem conselho médico).
 - Seção **"Ciência e tecnologia"** com exemplos reais, incluindo trabalhos no Brasil.
-- **Introdução de cada sistema** e **glossário** com 47 termos e busca.
-- **Habilidades da BNCC** indicadas em cada sistema.
+- **Introdução de cada sistema** e **glossário** com 57 termos e busca.
+- **Habilidades da BNCC** indicadas em cada sistema (8 habilidades).
 
 ### Jogo
 - XP calculado a partir do progresso: sem farm, e o último nível
@@ -105,29 +147,38 @@ novos sem mexer no motor.
 - Botão **"Próxima"** no quiz (cada um no seu ritmo) e botão **"Não sei"** nas
   perguntas de localizar.
 - **Revisão dos erros** no final do quiz, com a resposta certa e a explicação.
-- **10 conquistas** e tela de níveis.
+- **Desafio Relâmpago** (60 s), **Revisão Inteligente** (repetição espaçada),
+  **sequência de dias**, **15 conquistas** e **certificado** para imprimir.
 - Migração automática do save da versão original.
+
+Detalhes e inspirações: [ANALISE-DE-PLATAFORMAS.md](ANALISE-DE-PLATAFORMAS.md).
 
 ### Interface e acessibilidade
 - Lista de partes no painel (acessível por teclado e útil para quem não acha o órgão).
 - Cartão do sistema com introdução, partes, glossário e BNCC.
+- Ferramentas: rótulos, pele, esconder partes, corpo masculino/feminino, modo leve.
 - **Leitura em voz alta** em português (Web Speech API, sem serviços externos).
 - Layout para **celular e tablet** (painel lateral recolhível, cartão na parte de baixo).
 - Atalhos de teclado, foco visível, regiões `aria-live`, janelas com foco preso.
 - Respeito a `prefers-reduced-motion` (sem rotação automática nem confete).
 
 ### Engenharia
-- **Testes com Vitest**: lógica do jogo e validação automática de todo o conteúdo
-  (quantidade de fatos e perguntas, alternativas, glossário, geometria).
+- **Testes com Vitest**: lógica do jogo, validação de todo o conteúdo (incluindo
+  as chaves do catálogo do modelo) e funções de geometria do motor.
 - **CI no GitHub Actions** e **publicação automática no GitHub Pages**.
-- `base: './'` no Vite para funcionar em qualquer subpasta.
+- `base: './'` no Vite para funcionar em qualquer subpasta; modelos servidos junto
+  com o site, sem CDN.
 - README, guia do professor e guia de contribuição em português.
 
-## 5. Próximos passos sugeridos
+## 6. Próximos passos sugeridos
 
-- Sistema imunológico/linfático e órgãos dos sentidos (visão e audição: EF06CI08).
-- Sistema genital, com cuidado pedagógico e linguagem científica (EF08CI08), de
-  preferência revisado por professores de Ciências.
-- Modo professor: exportar o progresso da turma (sem coletar dados pessoais).
-- Revisão do conteúdo por professores de Ciências e testes com estudantes.
+A lista completa, com a justificativa de cada item, está em
+[ANALISE-DE-PLATAFORMAS.md](ANALISE-DE-PLATAFORMAS.md#3-próximos-módulos-sugeridos).
+Os mais importantes:
+
 - Funcionar offline (PWA) para escolas com internet instável.
+- Modo professor: exportar o progresso da turma por código, sem dados pessoais.
+- Jornadas guiadas ("o caminho do alimento") e animações de processos.
+- Sistema genital como módulo opcional, com abordagem pedagógica (EF08CI08),
+  revisado por professores de Ciências.
+- Revisão do conteúdo por professores e testes com estudantes.

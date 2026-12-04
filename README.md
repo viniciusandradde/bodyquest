@@ -1,112 +1,134 @@
-# 🧬 BodyQuest
+# 🧬 BodyQuest Brasil
 
-Learn the human body, system by system, in 3D. Rotate a stylized human body,
-click any organ to learn what it does, then take quizzes to master each system
-and level up from **Cell Novice** to **Future Bioengineer**.
+**Um jogo para aprender o corpo humano em 3D, sistema por sistema.** Feito para
+estudantes de **10 a 15 anos** (Ensino Fundamental, anos finais), em português do
+Brasil e alinhado à **BNCC**.
 
-**▶ Live demo: https://bodyquest-fable5.fly.dev/**
+Gire um corpo humano realista, toque em um órgão para descobrir o que ele faz,
+responda quizzes, enfrente o Desafio Relâmpago e suba de nível de
+**Célula Curiosa** até **Cientista do Futuro**.
 
-It runs entirely in the browser with no backend. Your progress is saved locally
-in the browser, so every visitor gets their own independent run.
+Tudo roda no navegador, sem cadastro e sem servidor. O progresso fica salvo só no
+próprio aparelho, e o jogo não coleta nenhum dado pessoal.
 
-## What's inside
+## O que tem no jogo
 
-- **6 organ systems, 34 clickable parts**: skeletal, cardiovascular,
-  respiratory, digestive, nervous, urinary.
-- **Learn by clicking.** Click an organ and the camera flies in, everything
-  else fades, and a card explains what it does, three key facts, and a
-  bioengineering angle (pacemakers, dialysis, 3D-printed implants, neural
-  interfaces, and so on).
-- **Quizzes per system.** Learn every part of a system to unlock its quiz, which
-  mixes multiple-choice questions with "find and click the organ" challenges in
-  the 3D scene. Score 80% or more to master the system.
-- **Progression.** Earn XP, climb levels, and track mastery. Everything is saved
-  to `localStorage`.
+- **Corpo 3D realista** (modelos anatômicos reais, corpo masculino e feminino),
+  com estilo manequim: sem órgãos genitais visíveis, adequado à faixa etária.
+  Para computadores mais simples há o **modo leve**, com um corpo estilizado.
+- **10 sistemas, 54 partes clicáveis**: esquelético, muscular, cardiovascular,
+  respiratório, digestório, nervoso, órgãos dos sentidos, endócrino,
+  imunológico/linfático e urinário.
+- **Cartão de cada parte**: o que faz, 3 curiosidades, "Ciência e tecnologia"
+  (com exemplos do Brasil), "Cuide-se" (hábitos saudáveis), leitura em voz alta e
+  palavras do glossário.
+- **Quiz por sistema** (162 perguntas): múltipla escolha e "encontre a parte no
+  corpo 3D". Com 80% ou mais, o sistema fica dominado. No final, revisão dos erros
+  com a explicação.
+- **Desafio Relâmpago**: encontre o maior número de partes em 60 segundos.
+- **Revisão Inteligente**: as perguntas que você errou voltam em 1, 3 e 7 dias
+  (repetição espaçada).
+- **Sequência de dias** estudando 🔥, **15 conquistas**, **7 níveis** e um
+  **certificado** para imprimir quando você dominar todos os sistemas.
+- **Ferramentas de exploração**: rótulos com nomes, mostrar ou esconder a pele,
+  esconder uma parte para ver o que há atrás (como numa dissecação), mostrar ou
+  esconder sistemas.
+- **Glossário** com 57 termos e busca.
+- **Acessível**: navegação por teclado, leitor de tela (regiões `aria-live`),
+  respeito a "reduzir animações", layout para celular e tablet.
 
-## Tech stack
+## Como jogar
 
-- [Three.js](https://threejs.org/) for the 3D scene (all geometry is generated
-  in code, no external 3D model files).
-- [Vite](https://vitejs.dev/) for the dev server and build.
-- Plain JavaScript, HTML, and CSS. No framework.
+1. **Explore**: arraste para girar, use a roda do mouse (ou dois dedos) para
+   aproximar. No painel, mostre, esconda ou foque um sistema.
+2. **Aprenda**: toque em uma parte do corpo ou escolha na lista do painel. Ler o
+   cartão dá XP e marca a parte como aprendida.
+3. **Domine**: aprendendo todas as partes de um sistema, o quiz é liberado.
+4. **Jogue todo dia**: no botão 🎮 **Jogar** estão o Desafio Relâmpago e a
+   Revisão Inteligente.
 
-## Getting started
+Atalhos no quiz: teclas **1 a 4** escolhem a alternativa, **Enter** avança e
+**Esc** sai.
 
-You need [Node.js](https://nodejs.org/) 20 or newer (which includes npm).
+## Como rodar no seu computador
+
+Você precisa do [Node.js](https://nodejs.org/) 20 ou mais novo.
 
 ```bash
-# 1. install dependencies
-npm install
-
-# 2. start the dev server (hot reload)
-npm run dev
+npm install      # instala as dependências
+npm run dev      # abre o servidor de desenvolvimento
 ```
 
-Then open the URL Vite prints (usually http://localhost:5173).
+Abra o endereço que aparecer (normalmente http://localhost:5173).
 
-### Other commands
+Outros comandos:
 
 ```bash
-npm run build     # production build into dist/
-npm run preview   # serve the production build locally
+npm test         # testes automáticos (lógica do jogo, conteúdo e motor 3D)
+npm run build    # gera a versão de produção em dist/
+npm run preview  # serve a versão de produção localmente
 ```
 
-## How to play
+## Publicação no GitHub Pages
 
-1. **Explore.** Drag to rotate, scroll to zoom. Use the side panel to show,
-   hide, or focus a system.
-2. **Learn.** Click any organ to open its card. Reading it earns XP and marks
-   the part learned.
-3. **Master.** Once every part of a system is learned, its quiz unlocks. Score
-   80% or more to master it. Master all six systems to reach the top level.
+O repositório já tem o fluxo `.github/workflows/deploy.yml`. Para ativar:
 
-Use the **Reset** button (top right) to wipe progress and start over.
+1. No GitHub, abra **Settings → Pages**.
+2. Em **Build and deployment → Source**, escolha **GitHub Actions**.
+3. Envie um commit para a branch `main`. O site é publicado em
+   `https://<seu-usuário>.github.io/<nome-do-repositório>/`.
 
-## Project structure
+O build usa caminhos relativos (`base: './'`), então funciona em qualquer subpasta.
+Os modelos 3D (cerca de 16 MB) são servidos junto com o site, sem depender de CDN.
+
+Também há `Dockerfile`, `nginx.conf` e `fly.toml` do projeto original, para quem
+preferir hospedar em contêiner.
+
+## Tecnologia
+
+- [Three.js](https://threejs.org/) para a cena 3D, com
+  [three-mesh-bvh](https://github.com/gkjohnson/three-mesh-bvh) para o clique
+  rápido em modelos grandes.
+- [open-anatomy-3d](https://github.com/MervinR07/open-anatomy-3d) para os modelos
+  anatômicos (GLB com compressão meshopt).
+- [Vite](https://vitejs.dev/) e [Vitest](https://vitest.dev/).
+- JavaScript, HTML e CSS puros, sem framework.
 
 ```
-index.html              # entry point
 src/
-  main.js               # wires engine + game + UI together
-  engine.js             # Three.js scene, the glass body shell, picking, camera
-  game.js               # XP, levels, quiz logic, localStorage save
-  ui.js                 # panel, info cards, quiz flow, toasts, modals
-  style.css             # all styling
-  systems/
-    SPEC.md             # the contract every system module follows
-    helpers.js          # shared geometry helpers + body landmark coordinates
-    index.js            # registers all systems
-    skeletal.js         # one file per organ system
-    cardiovascular.js
-    respiratory.js
-    digestive.js
-    nervous.js
-    urinary.js
+  main.js        ponto de entrada
+  engine.js      cena 3D: carrega o modelo, clique, câmera, destaque, rótulos
+  game.js        regras: XP, níveis, quizzes, revisão, desafio, conquistas, salvamento
+  ui.js          interface: painel, cartões, quiz, janelas, desafio, configurações
+  systems/       um arquivo por sistema do corpo (conteúdo + ligação com o modelo)
+docs/            análise do projeto, comparação com outras plataformas, guia do professor
+tests/           testes automáticos
 ```
 
-## Adding or editing content
+## Documentação
 
-Each organ system is a single self-contained module in `src/systems/`. To add a
-new system (for example muscular or endocrine) or edit an existing one, follow
-the contract in [`src/systems/SPEC.md`](src/systems/SPEC.md): it defines the
-coordinate system, the body landmarks, the geometry helpers, and the exact shape
-of the learning content and quiz questions. Then add your module to the list in
-`src/systems/index.js`.
+- [Análise do projeto (engenharia reversa)](docs/ANALISE.md)
+- [Análise de outras plataformas e próximos módulos](docs/ANALISE-DE-PLATAFORMAS.md)
+- [Guia do professor (BNCC e sugestões de aula)](docs/GUIA-DO-PROFESSOR.md)
+- [Como contribuir](CONTRIBUTING.md)
+- [Formato dos módulos de conteúdo](src/systems/SPEC.md)
 
-## Deploying
+## Créditos e licenças
 
-The repo includes a `Dockerfile`, `nginx.conf`, and `fly.toml` that build the
-static bundle and serve it with nginx. The live demo runs on
-[Fly.io](https://fly.io/):
+- **Código**: licença MIT ([LICENSE](LICENSE)). Baseado no BodyQuest original de
+  Max Lagrell, traduzido, adaptado e ampliado.
+- **Modelos 3D**: licença CC BY 4.0. A atribuição completa está em
+  [NOTICE.md](NOTICE.md) e aparece também dentro do jogo (link "Créditos", no
+  canto da tela, e na janela de ajuda).
 
-```bash
-fly deploy
-```
+> Anatomy: BodyParts3D © The Database Center for Life Science (CC BY 4.0);
+> female organs: Human Reference Atlas 3D Reference Organs, HuBMAP (CC BY 4.0);
+> female body: MakeHuman (CC0). Modified by open-anatomy-3d
+> (https://github.com/MervinR07/open-anatomy-3d), CC BY 4.0.
 
-Any static host works too. Just run `npm run build` and serve the `dist/`
-folder.
+O BodyQuest modifica esses modelos ao carregá-los: alisa a região genital da pele
+masculina, recorta a uretra que acompanha a bexiga e oculta as estruturas do
+sistema genital.
 
-## License
-
-[MIT](LICENSE). Free to use, fork, and share. Built as a personal project for
-learning biology on the way toward bioengineering.
+O conteúdo é educativo e não substitui orientação médica. Encontrou um erro?
+Abra uma [issue de conteúdo](.github/ISSUE_TEMPLATE/erro-de-conteudo.md).

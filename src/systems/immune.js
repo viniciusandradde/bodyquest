@@ -8,7 +8,7 @@ export default {
     'O sistema imunológico é a defesa do corpo contra germes, como vírus e bactérias. Os glóbulos brancos, também chamados de leucócitos, patrulham o corpo e atacam os invasores, e a linfa, um líquido claro, leva essas células de defesa por uma rede de vasos própria. As vacinas ensinam o sistema imunológico a reconhecer um germe antes de ele aparecer de verdade, como um treino antes do jogo.',
   color: '#06d6a0',
   order: 9,
-  bncc: [],
+  bncc: ['EF07CI10'],
   glossary: [
     { term: 'Leucócito', def: 'Glóbulo branco, a célula de defesa que reconhece e combate os germes.' },
     { term: 'Anticorpo', def: 'Proteína produzida pelo corpo que gruda em um germe específico e ajuda a destruí-lo.' },
