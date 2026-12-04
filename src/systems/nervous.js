@@ -26,6 +26,7 @@ export default {
     {
       id: 'cerebrum',
       name: 'Cérebro',
+      models: ['brain'],
       build() {
         const opts = { flatShading: true, widthSegments: 10, heightSegments: 8 }
         const left = ellipsoidMesh(0.042, 0.065, 0.085, '#c9a0a8', opts)
@@ -86,6 +87,7 @@ export default {
     {
       id: 'cerebellum',
       name: 'Cerebelo',
+      models: ['cerebellum'],
       build() {
         const cb = ellipsoidMesh(0.042, 0.028, 0.034, '#b58e96')
         place(cb, 0, 1.565, -0.055)
@@ -143,6 +145,7 @@ export default {
     {
       id: 'brainstem',
       name: 'Tronco encefálico',
+      models: ['brainstem'],
       build() {
         const stem = tubeMesh(
           [
@@ -207,6 +210,7 @@ export default {
     {
       id: 'spinal-cord',
       name: 'Medula espinal',
+      models: ['spinal_cord'],
       build() {
         const cord = tubeMesh(
           [
@@ -268,6 +272,7 @@ export default {
     {
       id: 'nerves',
       name: 'Nervos',
+      models: ['cranial_nerves'],
       build() {
         const color = '#f4d35e'
         const r = 0.0035
@@ -302,10 +307,10 @@ export default {
       },
       info: {
         function:
-          'Os nervos são como cabos que ligam o encéfalo e a medula a todo o resto do corpo: músculos, pele e órgãos. Eles levam as ordens de movimento para fora e trazem de volta informações como toque, calor, frio e dor. Sem eles, o sistema nervoso central seria como um computador sem teclado e sem tela.',
+          'Os nervos são como cabos que ligam o encéfalo e a medula a todo o resto do corpo: músculos, pele e órgãos. Eles levam as ordens de movimento para fora e trazem de volta informações como toque, calor, frio e dor. A maioria sai da medula, mas 12 pares, os nervos cranianos, saem direto do encéfalo e cuidam principalmente da cabeça e do rosto.',
         facts: [
           'O nervo isquiático, também chamado de ciático, desce da parte de baixo das costas por cada perna e é o maior nervo do corpo.',
-          'Nas fibras mais rápidas, as mensagens viajam a cerca de 100 metros por segundo, ou 360 quilômetros por hora.',
+          'O nervo óptico é um dos 12 pares de nervos cranianos: ele leva as informações da visão dos olhos até o cérebro.',
           'Diferente da medula, um nervo machucado pode crescer de novo, bem devagar: cerca de 1 milímetro por dia.',
         ],
         bioengineering:
@@ -337,15 +342,15 @@ export default {
           explain: 'Os nervos periféricos conseguem crescer de novo aos poucos, algo que a medula espinal não consegue.',
         },
         {
-          question: 'Que tipo de informação os nervos levam da pele até o sistema nervoso central?',
+          question: 'O que o nervo óptico, um dos nervos cranianos, leva até o cérebro?',
           choices: [
-            'O oxigênio que respiramos',
-            'O sangue com nutrientes',
-            'Os hormônios do crescimento',
-            'Toque, temperatura e dor',
+            'Os sons que você ouve',
+            'Os cheiros do ar',
+            'O sabor dos alimentos',
+            'As informações da visão',
           ],
           answer: 3,
-          explain: 'Os nervos sensitivos avisam o sistema nervoso central sobre o que a pele sente, como toque, calor e dor.',
+          explain: 'O nervo óptico sai direto do encéfalo e liga cada olho ao cérebro, levando tudo o que você vê.',
         },
       ],
     },

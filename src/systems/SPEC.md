@@ -59,6 +59,39 @@ export default {
 }
 ```
 
+## Modelo 3D realista (open-anatomy-3d)
+
+O modo principal do jogo usa os modelos anatômicos do pacote
+[`open-anatomy-3d`](https://github.com/MervinR07/open-anatomy-3d) (BodyParts3D e
+outros, licença CC BY 4.0). Cada estrutura do modelo tem um nome (chave do catálogo),
+por exemplo `heart`, `lung_l`, `femur_r`. Uma parte do jogo aponta para as estruturas
+reais com o campo `models`:
+
+```js
+{
+  id: 'heart',
+  name: 'Coração',
+  models: ['heart', 'coronary_arteries'],   // chaves do catálogo do open-anatomy-3d
+  build() { ... },                          // opcional: geometria do "modo leve"
+  info: { ... },
+  quiz: [ ... ],
+}
+```
+
+- `models`: lista de chaves do catálogo que formam a parte no modo realista.
+- `anchored(box)`: opcional, para estruturas que NÃO existem no modelo (ex.: tireoide).
+  Recebe `box(chave)`, que devolve a `THREE.Box3` de uma estrutura do modelo, e deve
+  devolver um `THREE.Object3D` posicionado em relação a ela.
+- `build()`: opcional quando há `models` ou `anchored`. É a geometria simplificada usada
+  no **modo leve** (computadores lentos ou quando o modelo não carrega). Partes sem
+  `build()` continuam no jogo pelo cartão e pela lista, mas não aparecem no modo leve.
+- `pickLast: true`: a parte só é selecionada pelo clique quando nada mais está na frente
+  (usado na pele, que envolve o corpo todo).
+- Estruturas do modelo que não pertencem a nenhuma parte ficam visíveis como contexto
+  (sem clique), exceto as do sistema genital, que ficam ocultas nesta versão.
+
+Chaves disponíveis no catálogo: veja `node_modules/open-anatomy-3d/catalog.json`.
+
 ## API dos helpers (`src/systems/helpers.js`)
 
 - `BODY`: pontos de referência (head, brain, neckBase/neckTop, shoulders, elbows,

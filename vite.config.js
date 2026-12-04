@@ -7,7 +7,7 @@ export default defineConfig({
   base: './',
   build: {
     // o Three.js sozinho já tem ~500 kB; o aviso padrão não ajuda aqui
-    chunkSizeWarningLimit: 800,
+    chunkSizeWarningLimit: 1100,
   },
   test: {
     include: ['tests/**/*.test.js'],

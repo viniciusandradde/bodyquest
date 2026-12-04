@@ -26,6 +26,7 @@ export default {
     {
       id: 'heart',
       name: 'Coração',
+      models: ['heart', 'coronary_arteries'],
       build() {
         // Corpo muscular principal, inclinado para a ponta apontar para baixo e para a esquerda.
         const body = ellipsoidMesh(0.048, 0.062, 0.045, '#c0392b')
@@ -94,6 +95,7 @@ export default {
     {
       id: 'aorta',
       name: 'Aorta',
+      models: ['aorta'],
       build() {
         // Aorta ascendente, arco e aorta descendente na frente da coluna.
         const arch = tubeMesh(
@@ -171,6 +173,7 @@ export default {
     {
       id: 'vena-cava',
       name: 'Veias cavas',
+      models: ['vena_cava_inferior', 'vena_cava_superior'],
       build() {
         // Veia cava inferior subindo pelo lado direito anatômico da coluna.
         const inferior = tubeMesh(
@@ -242,6 +245,7 @@ export default {
     {
       id: 'pulmonary-vessels',
       name: 'Vasos pulmonares',
+      models: ['pulmonary_vessels'],
       build() {
         // Artérias pulmonares: do topo do coração até o centro de cada pulmão.
         const arteryL = tubeMesh(
@@ -325,8 +329,56 @@ export default {
       ],
     },
     {
+      id: 'body-vessels',
+      name: 'Artérias e veias do corpo',
+      models: ['arteries_thorax', 'arteries_abdomen', 'arteries_pelvis', 'arteries_arm_l', 'arteries_arm_r', 'veins_thorax', 'veins_abdomen', 'veins_pelvis', 'veins_arm_l', 'veins_arm_r'],
+      info: {
+        function:
+          'As artérias e as veias formam uma rede de canos que chega a todas as partes do corpo. As artérias levam o sangue que sai do coração, as veias trazem o sangue de volta, e entre elas ficam os capilares, vasos finíssimos onde o sangue entrega oxigênio e nutrientes às células. É um circuito fechado: o mesmo sangue dá voltas e mais voltas pelo corpo.',
+        facts: [
+          'Somando todos os vasos de um adulto, eles teriam cerca de 100.000 quilômetros, o suficiente para dar mais de 2 voltas na Terra.',
+          'Os capilares são tão finos que as células do sangue passam por eles uma de cada vez, em fila.',
+          'Você sente o pulso no punho, do lado do polegar, porque ali uma artéria passa bem perto da pele.',
+        ],
+        bioengineering:
+          'Quando uma artéria fica estreita, médicos podem colocar um stent, uma pequena malha de metal que mantém o vaso aberto. Engenheiros também criam vasos artificiais de materiais especiais para substituir pedaços danificados. Os relógios inteligentes usam uma luz que percebe as mudanças do sangue nos vasos do punho para contar os batimentos.',
+        healthTip: 'Brincar, correr e pedalar fazem o sangue circular melhor por todo o corpo. Comer frutas e verduras e não fumar também protegem os vasos.',
+      },
+      quiz: [
+        {
+          question: 'Qual é a diferença entre artérias e veias?',
+          choices: [
+            'Artérias levam o sangue que sai do coração e veias trazem o sangue de volta',
+            'Artérias levam ar e veias levam comida',
+            'Artérias existem só nas pernas e veias só nos braços',
+            'Artérias são feitas de osso e veias de cartilagem',
+          ],
+          answer: 0,
+          explain: 'O sangue sai do coração pelas artérias e volta para ele pelas veias, num circuito fechado.',
+        },
+        {
+          question: 'Em quais vasos o sangue entrega oxigênio e nutrientes às células?',
+          choices: ['Na aorta', 'Nas veias cavas', 'Nos capilares', 'Nas carótidas'],
+          answer: 2,
+          explain: 'Os capilares têm paredes tão finas que o oxigênio e os nutrientes passam por elas até as células.',
+        },
+        {
+          question: 'Por que dá para sentir o pulso no punho?',
+          choices: [
+            'Porque o osso do punho bate sozinho',
+            'Porque ali fica um pedaço do coração',
+            'Porque um nervo faz a pele tremer',
+            'Porque uma artéria passa bem perto da pele',
+          ],
+          answer: 3,
+          explain: 'A cada batida do coração, o sangue empurra a parede da artéria do punho, e você sente isso como o pulso.',
+        },
+      ],
+    },
+    {
       id: 'neck-vessels',
-      name: 'Carótidas e jugulares',
+      name: 'Artérias carótidas',
+      models: ['carotid_l', 'carotid_r', 'arteries_head'],
       build() {
         // Artérias carótidas, um pouco mais à frente e mais perto do centro.
         const carotidL = capsuleMesh(
@@ -356,14 +408,14 @@ export default {
       },
       info: {
         function:
-          'As artérias carótidas sobem pelos dois lados do pescoço e levam boa parte do sangue que chega ao cérebro. As veias jugulares correm ao lado delas e trazem o sangue da cabeça de volta para o coração. Como o cérebro não consegue guardar oxigênio, esse fluxo precisa funcionar o tempo todo.',
+          'As artérias carótidas sobem pelos dois lados do pescoço levando sangue rico em oxigênio para a cabeça. Lá em cima, elas se dividem em artérias menores que alimentam o cérebro, o rosto, os olhos e o couro cabeludo. Ao lado delas correm as veias jugulares, suas parceiras, que fazem o caminho de volta até o coração.',
         facts: [
-          'Você pode sentir o pulso da carótida encostando os dedos de leve no pescoço, ao lado da garganta.',
-          'O cérebro recebe cerca de 15 a 20% do sangue bombeado pelo coração, mesmo sendo pequeno perto do resto do corpo.',
-          'As veias jugulares internas levam o sangue do cérebro até a veia cava superior.',
+          'Você pode sentir o pulso da carótida encostando dois dedos de leve no pescoço, ao lado da garganta.',
+          'O cérebro recebe cerca de 15 a 20% do sangue bombeado pelo coração, mesmo pesando só uns 2% do corpo.',
+          'No pescoço, cada carótida se divide em dois ramos: a carótida interna, que vai para o cérebro, e a externa, que leva sangue ao rosto e ao couro cabeludo.',
         ],
         bioengineering:
-          'O ultrassom Doppler é um exame que usa ondas sonoras para medir a velocidade do sangue nas carótidas, sem cortes e sem dor. Quando uma carótida fica estreita, médicos podem colocar um stent com um filtro que segura pedacinhos soltos durante o procedimento. Esses aparelhos são resultado do trabalho conjunto de médicos, físicos e engenheiros.',
+          'O ultrassom Doppler é um exame que usa ondas sonoras para medir a velocidade do sangue nas carótidas, sem cortes e sem dor. Outro exame, a angiotomografia, monta imagens em 3D das artérias da cabeça para os médicos planejarem tratamentos. Esses aparelhos são resultado do trabalho conjunto de médicos, físicos e engenheiros.',
         healthTip: 'Depois de correr ou pular, encoste dois dedos no pescoço e conte seu pulso: você vai ver como o coração acelera com o exercício. Dormir bem também ajuda o coração a descansar.',
       },
       quiz: [
@@ -374,20 +426,15 @@ export default {
           explain: 'As carótidas sobem pelo pescoço levando sangue rico em oxigênio para a cabeça e o cérebro.',
         },
         {
-          question: 'Qual é o trabalho das veias jugulares?',
-          choices: [
-            'Levar sangue rico em oxigênio para o cérebro',
-            'Trazer o sangue da cabeça de volta para o coração',
-            'Bombear o sangue com músculo próprio',
-            'Ligar os pulmões ao coração',
-          ],
+          question: 'Qual ramo da carótida leva sangue para o cérebro?',
+          choices: ['A carótida externa', 'A carótida interna', 'A artéria femoral', 'A artéria do braço'],
           answer: 1,
-          explain: 'As jugulares são os caminhos de volta do sangue que sai da cabeça e do cérebro em direção ao coração.',
+          explain: 'A carótida interna entra no crânio e alimenta o cérebro; a externa cuida do rosto e do couro cabeludo.',
         },
         {
           question: 'Qual exame usa ondas sonoras para medir o fluxo de sangue nas carótidas?',
-          choices: ['Raio X', 'Ultrassom Doppler', 'Teste de visão', 'Exame de urina'],
-          answer: 1,
+          choices: ['Raio X', 'Teste de visão', 'Ultrassom Doppler', 'Exame de urina'],
+          answer: 2,
           explain: 'O ultrassom Doppler usa ondas sonoras que batem no sangue em movimento e mostram a velocidade do fluxo.',
         },
       ],
@@ -395,6 +442,7 @@ export default {
     {
       id: 'leg-vessels',
       name: 'Vasos femorais',
+      models: ['arteries_leg_l', 'arteries_leg_r', 'veins_leg_l', 'veins_leg_r'],
       build() {
         // Artéria (vermelha, mais ao centro) e veia (azul, mais ao lado) em cada perna, separadas ~0,012.
         const arteryL = tubeMesh(

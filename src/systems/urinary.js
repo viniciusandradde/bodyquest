@@ -16,7 +16,7 @@ export default {
   intro:
     'O sistema urinário limpa o sangue, tirando os restos que o corpo não usa e a água que sobra. Os rins filtram o sangue e formam a urina, que desce pelos ureteres, fica guardada na bexiga e sai do corpo pela uretra. Ele também ajuda a manter a quantidade certa de água e de sais no corpo.',
   color: '#2ec4b6',
-  order: 8,
+  order: 10,
   bncc: ['EF05CI07'],
   glossary: [
     { term: 'Urina', def: 'Líquido formado nos rins com água, sais e restos que o corpo precisa eliminar.' },
@@ -30,6 +30,7 @@ export default {
     {
       id: 'kidneys',
       name: 'Rins',
+      models: ['kidney_l', 'kidney_r'],
       build() {
         const kidneys = SIDES.map((side) => {
           const lm = kidneyLandmark(side)
@@ -88,6 +89,7 @@ export default {
     {
       id: 'ureters',
       name: 'Ureteres',
+      models: ['ureter_l', 'ureter_r'],
       build() {
         const tubes = SIDES.map((side) =>
           tubeMesh(
@@ -157,6 +159,7 @@ export default {
     {
       id: 'bladder',
       name: 'Bexiga',
+      models: ['bladder'],
       build() {
         // Esfera de raio 0,04 achatada para 85% da altura.
         const sac = ellipsoidMesh(0.04, 0.034, 0.04, '#d9b48f')
@@ -215,6 +218,22 @@ export default {
     {
       id: 'urethra',
       name: 'Uretra',
+      // A uretra não existe no modelo realista: é desenhada como um tubo curto
+      // saindo da base da bexiga.
+      anchored(box) {
+        const b = box('bladder')
+        if (!b) return null
+        const cx = (b.min.x + b.max.x) / 2
+        const cz = (b.min.z + b.max.z) / 2
+        return group(tubeMesh(
+          [
+            { x: cx, y: b.min.y + 0.004, z: cz },
+            { x: cx, y: b.min.y - 0.018, z: cz + 0.002 },
+            { x: cx, y: b.min.y - 0.036, z: cz + 0.006 },
+          ],
+          0.0035, '#d9a36a',
+        ))
+      },
       build() {
         const duct = tubeMesh(
           [

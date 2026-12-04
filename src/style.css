@@ -505,3 +505,121 @@ button.sys-tag:hover { text-decoration: underline; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
+
+/* ---------- novidades: jogar, ferramentas, carregamento, certificado ---------- */
+.btn.play {
+  background: rgba(94, 234, 212, 0.12); border-color: rgba(94, 234, 212, 0.5);
+  color: var(--accent); font-weight: 600; position: relative;
+}
+.pill {
+  display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 6px; border-radius: 99px;
+  background: var(--gold); color: #3a2a00; font-size: 11px; font-weight: 700; line-height: 18px;
+}
+.streak { color: var(--dim); font-size: 13px; white-space: nowrap; filter: grayscale(1); }
+.streak.on { color: var(--gold); filter: none; }
+
+#toolbar {
+  position: absolute; left: 16px; bottom: 16px; z-index: 4;
+  display: flex; gap: 6px; flex-wrap: wrap;
+}
+#toolbar .btn { background: var(--panel); backdrop-filter: blur(10px); }
+#toolbar .btn.on { color: var(--accent); border-color: rgba(94, 234, 212, 0.5); }
+.credits-link {
+  position: absolute; right: 12px; bottom: 8px; z-index: 3;
+  font-size: 11px; color: var(--dim); text-decoration: none; opacity: 0.8;
+}
+.credits-link:hover { color: var(--text); text-decoration: underline; }
+.credits a { color: var(--accent); }
+
+.labels-layer { position: absolute; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; }
+.part-label {
+  position: absolute; left: 0; top: 0; white-space: nowrap;
+  background: rgba(10, 14, 22, 0.78); border: 1px solid; border-radius: 6px;
+  padding: 1px 6px; font-size: 11.5px; color: var(--text);
+}
+
+.partbtn.noscene { opacity: 0.6; }
+.card-tools { display: flex; gap: 4px; }
+.quiz-part { font-size: 12px; color: var(--dim); margin-bottom: 4px; }
+
+#challengehud {
+  position: absolute; top: 64px; left: 50%; transform: translateX(-50%);
+  z-index: 6; width: min(520px, calc(100% - 32px)); pointer-events: none;
+}
+.challenge-card { pointer-events: auto; }
+.ch-time { font-weight: 700; font-variant-numeric: tabular-nums; }
+.ch-time.low { color: #f0938a; }
+.ch-score { color: var(--good); font-weight: 700; flex: 1; }
+.ch-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; min-height: 28px; }
+.ch-feedback { font-size: 13.5px; color: var(--dim); }
+
+.modes { display: grid; gap: 10px; margin: 12px 0; }
+.mode {
+  display: flex; gap: 12px; padding: 12px; border-radius: 12px;
+  background: #0c111b; border: 1px solid var(--line);
+}
+.mode h3 { font-size: 15px; margin-bottom: 4px; }
+.mode p { font-size: 13.5px; margin-bottom: 8px !important; }
+.mode-icon { font-size: 28px; }
+
+.segmented { display: flex; gap: 6px; margin: 6px 0 4px; flex-wrap: wrap; }
+.seg {
+  flex: 1; padding: 9px 10px; border-radius: 10px; cursor: pointer;
+  background: #1b2535; border: 1px solid #2c3c55; color: var(--text); font-size: 13.5px;
+}
+.seg.on { border-color: var(--accent); background: rgba(94, 234, 212, 0.12); color: var(--accent); font-weight: 600; }
+#cert-name {
+  width: 100%; padding: 10px 12px; border-radius: 10px; margin: 6px 0 4px;
+  background: #0c111b; border: 1px solid #2c3c55; color: var(--text); font: inherit; font-size: 16px;
+}
+
+#loader {
+  position: absolute; inset: 0; z-index: 15;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(10, 13, 20, 0.86);
+}
+.ld-box { text-align: center; width: min(360px, 86vw); display: grid; gap: 12px; justify-items: center; }
+.ld-logo { font-size: 46px; animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 50% { transform: scale(1.12); } }
+.ld-bar { width: 100%; height: 8px; background: #1a2436; border-radius: 5px; overflow: hidden; }
+.ld-fill { height: 100%; width: 0; background: linear-gradient(90deg, #5eead4, #7cc4ff); transition: width 0.2s; }
+
+#certificate { display: none; }
+
+@media (max-width: 760px) {
+  .streak { font-size: 12px; }
+  #toolbar { bottom: auto; top: 58px; left: 8px; }
+  #challengehud { top: auto; bottom: 10px; }
+  .credits-link { right: 8px; bottom: 4px; font-size: 10px; }
+}
+
+/* ---------- impressão do certificado ---------- */
+@media print {
+  @page { size: A4 landscape; margin: 12mm; }
+  body { background: #fff; color: #111; overflow: visible; }
+  #app, .skip-link, .confetti { display: none !important; }
+  #certificate { display: flex !important; align-items: center; justify-content: center; height: 100vh; }
+  .cert-inner {
+    border: 6px double #0f766e; border-radius: 16px; padding: 40px 56px; text-align: center;
+    font-size: 16pt; line-height: 1.5; max-width: 100%;
+  }
+  .cert-logo { font-size: 18pt; font-weight: 700; color: #0f766e; }
+  .cert-inner h1 { font-size: 30pt; margin: 10px 0 18px; color: #0f766e; }
+  .cert-name { font-size: 28pt; font-weight: 700; border-bottom: 2px solid #999; display: inline-block; padding: 0 30px; margin: 6px 0 14px; }
+  .cert-date { margin-top: 18px; color: #555; }
+}
+
+/* ---------- celulares estreitos: a barra superior não pode se sobrepor ---------- */
+@media (max-width: 760px) {
+  .actions { flex-shrink: 0; }
+  .hud { overflow: hidden; }
+}
+@media (max-width: 480px) {
+  #topbar { gap: 6px; padding: 0 6px; }
+  .brand, .lvl, .parts { display: none; }
+  .hud { gap: 6px; }
+  .xpbar { width: 44px; }
+  .actions { gap: 4px; }
+  .actions .btn { padding: 5px 7px; font-size: 14px; }
+  .menu-btn { padding: 4px 8px; }
+}

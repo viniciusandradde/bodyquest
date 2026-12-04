@@ -1,6 +1,7 @@
 // Interface do BodyQuest: barra superior, painel de sistemas, cartões de estudo,
 // quiz, glossário, conquistas, avisos e janelas.
-import { ACHIEVEMENTS, PASS_PCT } from './game.js'
+import { ACHIEVEMENTS, PASS_PCT, CHALLENGE_SECONDS, CHALLENGE_MIN_PARTS, shuffle } from './game.js'
+import { ATTRIBUTION } from 'open-anatomy-3d'
 
 const $ = sel => document.querySelector(sel)
 
@@ -45,7 +46,7 @@ const speech = (() => {
   }
 })()
 
-export function createUI({ engine, game, systems }) {
+export function createUI({ engine, game, systems, modelUrls }) {
   const topbar = $('#topbar')
   const panel = $('#panel')
   const infocard = $('#infocard')
@@ -54,9 +55,14 @@ export function createUI({ engine, game, systems }) {
   const toasts = $('#toasts')
   const backdrop = $('#modal-backdrop')
   const modal = $('#modal')
+  const loader = $('#loader')
+  const toolbar = $('#toolbar')
+  const challengeHud = $('#challengehud')
 
   let quiz = null
   let quizLock = false
+  let challenge = null
+  let focusedSystem = null
   let savedVisibility = null
   let pendingFinale = false
   let currentCard = null // { type: 'part', key } | { type: 'system', id }
@@ -65,6 +71,9 @@ export function createUI({ engine, game, systems }) {
 
   const sysById = id => systems.find(s => s.id === id)
   const partKey = (sys, p) => sys.id + '/' + p.id
+  const partIndex = new Map(systems.flatMap(sys => sys.parts.map(part => [partKey(sys, part), { key: partKey(sys, part), system: sys, part }])))
+  const partInfo = k => engine.getEntry(k) ?? partIndex.get(k)
+  const busy = () => !!quiz || !!challenge
 
   // ---------- barra superior ----------
   function renderTopbar() {
@@ -82,11 +91,14 @@ export function createUI({ engine, game, systems }) {
         </div>
         <span class="xptext">${nextTxt}</span>
         <span class="parts" title="Partes aprendidas">${game.learnedCount()}/${game.totalParts} partes</span>
+        <span class="streak ${game.studiedToday() ? 'on' : ''}" title="Dias seguidos estudando${game.studiedToday() ? '' : ' (estude hoje para manter!)'}">🔥 ${game.streakCount()}</span>
       </div>
       <div class="actions">
+        <button class="btn play" data-act="play" aria-label="Jogar: desafios e revisão">🎮<span class="lbl"> Jogar</span>${game.reviewDue().length ? `<span class="pill">${game.reviewDue().length}</span>` : ''}</button>
         <button class="btn ghost" data-act="achievements" aria-label="Conquistas">🏅<span class="lbl"> ${unlocked}/${ACHIEVEMENTS.length}</span></button>
         <button class="btn ghost" data-act="glossary" aria-label="Glossário">📖<span class="lbl"> Glossário</span></button>
         <button class="btn ghost" data-act="reset-view" aria-label="Voltar a câmera para o início">⟲<span class="lbl"> Vista</span></button>
+        <button class="btn ghost" data-act="settings" aria-label="Configurações">⚙</button>
         <button class="btn ghost" data-act="help" aria-label="Ajuda">?</button>
       </div>`
   }
@@ -96,6 +108,8 @@ export function createUI({ engine, game, systems }) {
     else if (act === 'glossary') showGlossary()
     else if (act === 'achievements') showAchievements()
     else if (act === 'menu') togglePanel()
+    else if (act === 'play') { if (!busy()) showPlayMenu() }
+    else if (act === 'settings') { if (!busy()) showSettings() }
     else if (act === 'reset-view') { deselect(); engine.resetView() }
   })
 
@@ -127,7 +141,8 @@ export function createUI({ engine, game, systems }) {
           ${sys.parts.map(p => {
             const key = partKey(sys, p)
             const learned = game.isLearned(key)
-            return `<li><button class="partbtn ${learned ? 'learned' : ''}" data-part="${key}">
+            const inScene = engine.hasEntry(key)
+            return `<li><button class="partbtn ${learned ? 'learned' : ''} ${inScene ? '' : 'noscene'}" data-part="${key}" ${inScene ? '' : 'title="Esta parte só aparece no modo realista"'}>
               <span class="pmark" aria-hidden="true">${learned ? '✓' : '○'}</span>${esc(p.name)}
               <span class="sr-only">${learned ? '(aprendida)' : '(nova)'}</span></button></li>`
           }).join('')}
@@ -160,12 +175,13 @@ export function createUI({ engine, game, systems }) {
   }
 
   panel.addEventListener('click', e => {
-    if (quiz) return
+    if (busy()) return
     if (e.target.closest('[data-act="close-panel"]')) { togglePanel(false); return }
     const eye = e.target.closest('[data-eye]')
     if (eye) {
       const id = eye.dataset.eye
       engine.setSystemVisible(id, !engine.isSystemVisible(id))
+      refreshLabels()
       renderPanel()
       panel.querySelector(`[data-eye="${id}"]`)?.focus()
       return
@@ -180,9 +196,10 @@ export function createUI({ engine, game, systems }) {
     }
     const part = e.target.closest('[data-part]')
     if (part) {
-      const entry = engine.getEntry(part.dataset.part)
+      const entry = partInfo(part.dataset.part)
       if (entry) {
         engine.setSystemVisible(entry.system.id, true)
+        if (engine.hasEntry(entry.key)) engine.setPartHidden(entry.key, false)
         selectPart(entry)
         if (isNarrow()) togglePanel(false)
       }
@@ -202,13 +219,15 @@ export function createUI({ engine, game, systems }) {
     }
     if (e.target.closest('[data-act="show-all"]')) {
       engine.showAllSystems()
+      focusedSystem = null
+      refreshLabels()
       renderPanel()
     }
   })
 
   // ---------- cartões ----------
   function selectPart(entry) {
-    engine.select(entry.key)
+    engine.select(engine.hasEntry(entry.key) ? entry.key : null)
     showPart(entry)
   }
 
@@ -218,8 +237,10 @@ export function createUI({ engine, game, systems }) {
     engine.soloSystem(id)
     engine.select(null)
     engine.focusSystem(id)
+    focusedSystem = id
     expanded.add(id)
     showSystem(sys)
+    refreshLabels()
     renderPanel()
   }
 
@@ -254,8 +275,12 @@ export function createUI({ engine, game, systems }) {
       <h2 id="card-title">${esc(part.name)}</h2>
       <div class="card-row">
         <span class="learned-badge">✓ Aprendido</span>
-        ${speakButton('part')}
+        <span class="card-tools">
+          ${engine.hasEntry(entry.key) ? '<button class="btn ghost small" data-hide-part aria-label="Esconder esta parte para ver o que está atrás">✂ Esconder</button>' : ''}
+          ${speakButton('part')}
+        </span>
       </div>
+      ${engine.hasEntry(entry.key) ? '' : '<p class="hint">Esta parte aparece no 3D só no modo realista (⚙ Configurações).</p>'}
       <h3>O que faz</h3>
       <p>${esc(part.info.function)}</p>
       <h3>Curiosidades</h3>
@@ -317,7 +342,7 @@ export function createUI({ engine, game, systems }) {
   function cardSpeechText() {
     if (!currentCard) return ''
     if (currentCard.type === 'part') {
-      const { part } = engine.getEntry(currentCard.key)
+      const { part } = partInfo(currentCard.key)
       const i = part.info
       return [part.name, i.function, 'Curiosidades.', ...(i.facts ?? []), 'Ciência e tecnologia.', i.bioengineering, i.healthTip ? 'Cuide-se. ' + i.healthTip : ''].join(' ')
     }
@@ -337,6 +362,15 @@ export function createUI({ engine, game, systems }) {
 
   infocard.addEventListener('click', e => {
     if (e.target.closest('[data-close]')) { deselect(); return }
+    if (e.target.closest('[data-hide-part]') && currentCard?.type === 'part') {
+      engine.setPartHidden(currentCard.key, true)
+      deselect()
+      announceAchievements(game.trigger('dissecacao'))
+      toast('Parte escondida. Use "Mostrar escondidas" para trazê-la de volta.')
+      renderTopbar()
+      renderToolbar()
+      return
+    }
     const sp = e.target.closest('[data-speak]')
     if (sp) {
       if (speech.speaking) { speech.stop(); sp.textContent = '🔊 Ouvir'; return }
@@ -348,8 +382,11 @@ export function createUI({ engine, game, systems }) {
     }
     const go = e.target.closest('[data-goto]')
     if (go) {
-      const entry = engine.getEntry(go.dataset.goto)
-      if (entry) selectPart(entry)
+      const entry = partInfo(go.dataset.goto)
+      if (entry) {
+        if (engine.hasEntry(entry.key)) { engine.setSystemVisible(entry.system.id, true); engine.setPartHidden(entry.key, false) }
+        selectPart(entry)
+      }
       return
     }
     const os = e.target.closest('[data-open-system]')
@@ -363,12 +400,13 @@ export function createUI({ engine, game, systems }) {
 
   // ---------- eventos do motor 3D ----------
   engine.onPartClick = entry => {
+    if (challenge) { handleChallengeClick(entry); return }
     if (quiz) { handleQuizClick(entry); return }
     if (!entry) { deselect(); return }
     selectPart(entry)
   }
   engine.onPartHover = (entry, e) => {
-    if (quiz || !entry || !e) { tooltip.classList.add('hidden'); return }
+    if (busy() || !entry || !e) { tooltip.classList.add('hidden'); return }
     tooltip.textContent = entry.part.name + (game.isLearned(entry.key) ? ' ✓' : '')
     tooltip.style.left = e.clientX + 14 + 'px'
     tooltip.style.top = e.clientY + 10 + 'px'
@@ -378,9 +416,11 @@ export function createUI({ engine, game, systems }) {
   // ---------- quiz ----------
   function startQuiz(sys) {
     closeModal({ silent: true })
-    quiz = game.buildQuiz(sys)
+    quiz = game.buildQuiz(sys, { canLocate: k => engine.hasEntry(k) })
     quizLock = false
     savedVisibility = engine.getVisibility()
+    engine.showHiddenParts()
+    engine.setLabels([])
     engine.soloSystem(sys.id)
     deselect()
     engine.focusSystem(sys.id)
@@ -389,6 +429,22 @@ export function createUI({ engine, game, systems }) {
     renderQuestion()
     quizhud.classList.remove('hidden')
     panel.classList.add('disabled')
+    toolbar.classList.add('hidden')
+  }
+
+  function startReview() {
+    closeModal({ silent: true })
+    const session = game.buildReview()
+    if (!session.questions.length) { toast('Nada para revisar agora. Volte amanhã!'); return }
+    quiz = session
+    quizLock = false
+    savedVisibility = null
+    deselect()
+    togglePanel(false)
+    renderQuestion()
+    quizhud.classList.remove('hidden')
+    panel.classList.add('disabled')
+    toolbar.classList.add('hidden')
   }
 
   function quizTop() {
@@ -396,7 +452,7 @@ export function createUI({ engine, game, systems }) {
       `<span class="qdot ${idx < quiz.i ? 'done' : idx === quiz.i ? 'cur' : ''}"></span>`).join('')
     return `
       <div class="quiz-top">
-        <span class="quiz-sys" style="color:${quiz.system.color}">Quiz: ${esc(quiz.system.name)}</span>
+        <span class="quiz-sys" style="color:${quiz.system?.color ?? 'var(--accent)'}">${quiz.isReview ? '🧠 Revisão inteligente' : `Quiz: ${esc(quiz.system.name)}`}</span>
         <div class="qdots" aria-label="Pergunta ${quiz.i + 1} de ${quiz.questions.length}">${dots}</div>
         <button class="btn ghost small" data-quit>Sair</button>
       </div>`
@@ -417,6 +473,7 @@ export function createUI({ engine, game, systems }) {
       quizhud.innerHTML = `
         <div class="quiz-card">
           ${quizTop()}
+          ${quiz.isReview ? `<div class="quiz-part">${esc(q.partName)}</div>` : ''}
           <div class="quiz-q" id="quiz-q">${esc(q.question)}</div>
           <div class="quiz-opts" role="group" aria-labelledby="quiz-q">
             ${q.choices.map((c, i) => `<button class="opt" data-opt="${i}"><span class="optn">${i + 1}</span>${esc(c)}</button>`).join('')}
@@ -492,6 +549,12 @@ export function createUI({ engine, game, systems }) {
     quizLock = false
     const next = game.advance(quiz)
     if (!next) {
+      if (quiz.isReview) {
+        const r = game.finishReview(quiz)
+        endQuiz()
+        showReviewResults(r)
+        return
+      }
       const sys = quiz.system
       const r = game.finishQuiz(quiz)
       endQuiz()
@@ -503,8 +566,8 @@ export function createUI({ engine, game, systems }) {
 
   function confirmQuit() {
     openModal(`
-      <h2 id="modal-title">Sair do quiz?</h2>
-      <p>As respostas deste quiz não serão salvas. Você pode tentar de novo quando quiser.</p>
+      <h2 id="modal-title">Sair ${quiz?.isReview ? 'da revisão' : 'do quiz'}?</h2>
+      <p>${quiz?.isReview ? 'Você pode continuar a revisão depois.' : 'As respostas deste quiz não serão salvas. Você pode tentar de novo quando quiser.'}</p>
       <div class="modal-row">
         <button class="btn ghost" data-close-modal>Continuar no quiz</button>
         <button class="btn danger" data-quit-confirm>Sair</button>
@@ -512,8 +575,10 @@ export function createUI({ engine, game, systems }) {
   }
 
   function endQuiz() {
+    const wasReview = quiz?.isReview
     quizhud.classList.add('hidden')
     panel.classList.remove('disabled')
+    toolbar.classList.remove('hidden')
     if (!isNarrow()) togglePanel(true)
     if (savedVisibility) engine.setVisibility(savedVisibility)
     savedVisibility = null
@@ -521,7 +586,29 @@ export function createUI({ engine, game, systems }) {
     quizLock = false
     renderPanel()
     renderTopbar()
-    engine.resetView()
+    refreshLabels()
+    if (!wasReview) engine.resetView()
+  }
+
+  function showReviewResults(r) {
+    openModal(`
+      <div class="result ${r.pct >= PASS_PCT ? 'pass' : 'fail'}">
+        <div class="result-emoji" aria-hidden="true">🧠</div>
+        <h2 id="modal-title">Revisão concluída!</h2>
+        <p>${r.correct} de ${r.total} acertos (${r.pct}%)</p>
+        <p class="hint">${r.remaining ? `Ainda há ${r.remaining} pergunta(s) para revisar hoje.` : 'As perguntas que você acertou voltam daqui a alguns dias, para fixar na memória.'}</p>
+      </div>
+      ${r.mistakes.length ? `
+        <details class="review">
+          <summary>Ver ${r.mistakes.length === 1 ? 'o erro' : `os ${r.mistakes.length} erros`}</summary>
+          <ul>${r.mistakes.map(m => mistakeHTML(m, null)).join('')}</ul>
+        </details>` : ''}
+      <div class="modal-row">
+        ${r.remaining ? '<button class="btn ghost" data-review-start>↻ Continuar revisando</button>' : ''}
+        <button class="btn primary" data-close-modal>Continuar</button>
+      </div>`)
+    announceAchievements(r.achievements)
+    renderTopbar()
   }
 
   function mistakeHTML(m, sys) {
@@ -530,9 +617,9 @@ export function createUI({ engine, game, systems }) {
       const given = m.given ? engine.getEntry(m.given)?.part.name : null
       return `<li><b>Encontrar: ${esc(q.name)}</b><br>
         <span class="bad">${given ? `Você tocou em: ${esc(given)}` : 'Você pediu ajuda'}</span><br>
-        <span class="muted">Dica: abra o cartão de "${esc(q.name)}" na lista do ${esc(sys.name)}.</span></li>`
+        <span class="muted">Dica: abra o cartão de "${esc(q.name)}" na lista${sys ? ` do ${esc(sys.name)}` : ''}.</span></li>`
     }
-    return `<li><b>${esc(q.question)}</b><br>
+    return `<li>${q.partName ? `<span class="muted">${esc(q.partName)}</span><br>` : ''}<b>${esc(q.question)}</b><br>
       <span class="bad">Sua resposta: ${esc(q.choices[m.given] ?? '')}</span><br>
       <span class="good">Resposta certa: ${esc(q.choices[q.answer])}</span><br>
       <span class="muted">${esc(q.explain ?? '')}</span></li>`
@@ -566,6 +653,7 @@ export function createUI({ engine, game, systems }) {
     const modalOpen = !backdrop.classList.contains('hidden')
     if (e.key === 'Escape') {
       if (modalOpen) closeModal()
+      else if (challenge) endChallenge(true)
       else if (quiz) confirmQuit()
       else if (panel.classList.contains('open')) togglePanel(false)
       else deselect()
@@ -574,6 +662,7 @@ export function createUI({ engine, game, systems }) {
     if (modalOpen && e.key === 'Tab') { trapFocus(e); return }
     if (!quiz || modalOpen) return
     if (/^[1-4]$/.test(e.key) && !quizLock) chooseOption(Number(e.key) - 1)
+    if (e.key === 'Enter' && quizLock && document.activeElement?.dataset?.next === undefined) nextStep()
   })
 
   // ---------- avisos (toasts) ----------
@@ -662,6 +751,12 @@ export function createUI({ engine, game, systems }) {
     }
     if (e.target.closest('[data-reset]')) { confirmReset(); return }
     if (e.target.closest('[data-quit-confirm]')) { closeModal({ silent: true }); endQuiz(); return }
+    if (e.target.closest('[data-review-start]')) { pendingFinale = false; startReview(); return }
+    if (e.target.closest('[data-challenge-start]')) { startChallenge(); return }
+    if (e.target.closest('[data-certificate]')) { showCertificate(); return }
+    if (e.target.closest('[data-print]')) { printCertificate(); return }
+    const setting = e.target.closest('[data-setting]')
+    if (setting) { applySetting(setting.dataset.setting, setting.dataset.value); return }
     const retry = e.target.closest('[data-retry]')
     if (retry) {
       const sys = sysById(retry.dataset.retry)
@@ -689,7 +784,8 @@ export function createUI({ engine, game, systems }) {
         <button class="btn ghost danger small" data-reset>Apagar progresso</button>
         <button class="btn primary" data-close-modal>Começar a explorar</button>
       </div>
-      <p class="credits">Projeto de código aberto (licença MIT), baseado no BodyQuest original de Max Lagrell.</p>`)
+      <p class="credits">Projeto de código aberto (licença MIT), baseado no BodyQuest original de Max Lagrell.
+        ${creditsHTML()}</p>`)
   }
 
   function confirmReset() {
@@ -755,6 +851,7 @@ export function createUI({ engine, game, systems }) {
           </li>`
         }).join('')}
       </ul>
+      ${game.allMastered() ? '<button class="btn primary wide" data-certificate>🎓 Gerar meu certificado</button>' : `<p class="hint">Domine todos os sistemas para ganhar um certificado. 🎓</p>`}
       <h3 class="levels-head">Níveis</h3>
       <ol class="levels">
         ${game.LEVELS.map((l, i) => `<li class="${i + 1 <= li.level ? 'got' : ''}"><span>${esc(l.title)}</span><span class="muted">${l.xp} XP</span></li>`).join('')}
@@ -776,16 +873,363 @@ export function createUI({ engine, game, systems }) {
         <h2 id="modal-title">Você dominou todos os sistemas!</h2>
         <p>Agora você conhece o corpo humano por dentro. Próximas paradas para quem quer ser cientista:
           as células, o DNA e como os sistemas trabalham juntos.</p>
-        <button class="btn primary" data-close-modal>🎉 Incrível!</button>
+        <div class="modal-row">
+          <button class="btn ghost" data-certificate>🎓 Ver certificado</button>
+          <button class="btn primary" data-close-modal>🎉 Incrível!</button>
+        </div>
       </div>`)
+  }
+
+  // ---------- créditos dos modelos 3D (obrigatório pela licença CC BY 4.0) ----------
+  function creditsHTML() {
+    return `<br><b>Modelos 3D:</b> ${esc(ATTRIBUTION)} Cores e estruturas exibidas adaptadas pelo BodyQuest.
+      <a href="https://creativecommons.org/licenses/by/4.0/deed.pt_BR" target="_blank" rel="noopener">Licença CC BY 4.0</a>.`
+  }
+  $('#credits-link')?.addEventListener('click', e => {
+    e.preventDefault()
+    openModal(`
+      <h2 id="modal-title">Créditos</h2>
+      <p>BodyQuest é um projeto de código aberto (licença MIT), baseado no BodyQuest original de Max Lagrell.</p>
+      <p class="credits">${creditsHTML()}</p>
+      <p class="hint">Os modelos são para educação e visualização. Não servem para diagnóstico.</p>
+      <div class="modal-row"><button class="btn primary" data-close-modal>Fechar</button></div>`)
+  })
+
+  // ---------- ferramentas de exploração ----------
+  function refreshLabels() {
+    if (!game.getSetting('labels') || busy()) { engine.setLabels([]); return }
+    const ids = focusedSystem && engine.isSystemVisible(focusedSystem)
+      ? [focusedSystem]
+      : systems.filter(s => engine.isSystemVisible(s.id)).map(s => s.id)
+    const keys = systems
+      .filter(s => ids.includes(s.id))
+      .flatMap(s => s.parts.map(p => partKey(s, p)))
+      .filter(k => engine.hasEntry(k))
+    engine.setLabels(keys)
+  }
+
+  function renderToolbar() {
+    const labels = game.getSetting('labels')
+    const skin = engine.hasEntry('senses/skin') && engine.getEntry('senses/skin').object.visible && engine.isSystemVisible('senses')
+    const hidden = engine.hiddenCount
+    toolbar.innerHTML = `
+      <button class="btn ghost small ${labels ? 'on' : ''}" data-tool="labels" aria-pressed="${labels}">🏷 Rótulos</button>
+      ${engine.hasEntry('senses/skin') ? `<button class="btn ghost small ${skin ? 'on' : ''}" data-tool="skin" aria-pressed="${skin}">🧍 Pele</button>` : ''}
+      ${hidden ? `<button class="btn ghost small" data-tool="unhide">↺ Mostrar escondidas (${hidden})</button>` : ''}`
+  }
+  toolbar.addEventListener('click', e => {
+    const tool = e.target.closest('[data-tool]')?.dataset.tool
+    if (!tool || busy()) return
+    if (tool === 'labels') { game.setSetting('labels', !game.getSetting('labels')); refreshLabels() }
+    if (tool === 'skin') {
+      const e2 = engine.getEntry('senses/skin')
+      const show = !(e2.object.visible && engine.isSystemVisible('senses'))
+      if (show) engine.setSystemVisible('senses', true)
+      engine.setPartHidden('senses/skin', !show)
+      renderPanel()
+    }
+    if (tool === 'unhide') engine.showHiddenParts()
+    renderToolbar()
+  })
+
+  // ---------- menu Jogar ----------
+  function locatablePool() {
+    return systems.flatMap(s => s.parts
+      .map(p => partKey(s, p))
+      .filter(k => game.isLearned(k) && engine.hasEntry(k) && engine.isSystemVisible(s.id) && engine.getEntry(k).object.visible && k !== 'senses/skin'))
+  }
+
+  function showPlayMenu() {
+    const due = game.reviewDue().length
+    const total = game.reviewTotal()
+    const pool = locatablePool().length
+    const best = game.state.challengeBest
+    openModal(`
+      <h2 id="modal-title">🎮 Jogar</h2>
+      <p>🔥 Sequência: <b>${game.streakCount()} dia(s)</b> ${game.studiedToday() ? '· você já estudou hoje!' : '· estude hoje para manter a sequência.'}</p>
+      <div class="modes">
+        <div class="mode">
+          <div class="mode-icon" aria-hidden="true">⚡</div>
+          <div>
+            <h3>Desafio Relâmpago</h3>
+            <p>Encontre o máximo de partes em ${CHALLENGE_SECONDS} segundos, entre as que você já aprendeu e que estão visíveis.
+              ${best ? `Seu recorde: <b>${best}</b>.` : ''}</p>
+            ${pool >= CHALLENGE_MIN_PARTS
+              ? '<button class="btn primary" data-challenge-start>Começar desafio</button>'
+              : `<p class="hint">Aprenda pelo menos ${CHALLENGE_MIN_PARTS} partes visíveis para liberar (agora: ${pool}).</p>`}
+          </div>
+        </div>
+        <div class="mode">
+          <div class="mode-icon" aria-hidden="true">🧠</div>
+          <div>
+            <h3>Revisão Inteligente</h3>
+            <p>As perguntas que você errou voltam em dias espaçados (hoje, amanhã, em 3 dias, em 7 dias) até ficarem na memória.</p>
+            ${due
+              ? `<button class="btn primary" data-review-start>Revisar ${due} pergunta(s)</button>`
+              : `<p class="hint">${total ? `Nada para hoje. ${total} pergunta(s) agendada(s) para os próximos dias.` : 'Nenhum erro para revisar. Faça quizzes!'}</p>`}
+          </div>
+        </div>
+        <div class="mode">
+          <div class="mode-icon" aria-hidden="true">🎯</div>
+          <div>
+            <h3>Quizzes dos sistemas</h3>
+            <p>Aprenda todas as partes de um sistema no painel para liberar o quiz dele. ${game.masteredCount()}/${systems.length} sistemas dominados.</p>
+          </div>
+        </div>
+      </div>
+      <div class="modal-row"><button class="btn ghost" data-close-modal>Fechar</button></div>`)
+    modal.classList.add('wide')
+  }
+
+  // ---------- Desafio Relâmpago ----------
+  function startChallenge() {
+    closeModal({ silent: true })
+    const pool = locatablePool()
+    if (pool.length < CHALLENGE_MIN_PARTS) return
+    deselect()
+    engine.setLabels([])
+    togglePanel(false)
+    panel.classList.add('disabled')
+    toolbar.classList.add('hidden')
+    challenge = {
+      pool, queue: shuffle([...pool]), score: 0, misses: 0,
+      endsAt: performance.now() + CHALLENGE_SECONDS * 1000, lock: false, timer: null,
+    }
+    nextTarget()
+    challengeHud.classList.remove('hidden')
+    challenge.timer = setInterval(tickChallenge, 200)
+    tickChallenge()
+  }
+
+  function nextTarget() {
+    if (!challenge.queue.length) challenge.queue = shuffle([...challenge.pool])
+    challenge.target = challenge.queue.pop()
+    challenge.lock = false
+    renderChallenge()
+  }
+
+  function renderChallenge(feedback = '') {
+    const t = Math.max(0, Math.ceil((challenge.endsAt - performance.now()) / 1000))
+    const target = partInfo(challenge.target)
+    challengeHud.innerHTML = `
+      <div class="quiz-card challenge-card">
+        <div class="quiz-top">
+          <span class="quiz-sys">⚡ Desafio Relâmpago</span>
+          <span class="ch-time ${t <= 10 ? 'low' : ''}" aria-label="${t} segundos restantes">⏱ ${t}s</span>
+          <span class="ch-score">✓ ${challenge.score}</span>
+          <button class="btn ghost small" data-ch-quit>Parar</button>
+        </div>
+        <div class="quiz-q">Toque em: <b>${esc(target.part.name)}</b> <span class="muted">(${esc(target.system.name)})</span></div>
+        <div class="ch-row">
+          <span class="ch-feedback" role="status" aria-live="polite">${feedback}</span>
+          <button class="btn ghost small" data-ch-skip>Pular ⏭</button>
+        </div>
+      </div>`
+  }
+
+  function tickChallenge() {
+    if (!challenge) return
+    const left = challenge.endsAt - performance.now()
+    if (left <= 0) { endChallenge(false); return }
+    const el = challengeHud.querySelector('.ch-time')
+    if (el) {
+      const t = Math.ceil(left / 1000)
+      el.textContent = `⏱ ${t}s`
+      el.classList.toggle('low', t <= 10)
+    }
+  }
+
+  function handleChallengeClick(entry) {
+    if (!challenge || challenge.lock || !entry) return
+    challenge.lock = true
+    if (entry.key === challenge.target) {
+      challenge.score++
+      engine.flash(entry.key, 0x2ecc71, 600)
+      renderChallenge(`✓ Isso! ${esc(entry.part.name)}`)
+      setTimeout(() => challenge && nextTarget(), 450)
+    } else {
+      challenge.misses++
+      engine.flash(entry.key, 0xe74c3c, 700)
+      engine.flash(challenge.target, 0x2ecc71, 900)
+      renderChallenge(`✗ Isso é: ${esc(entry.part.name)}. O alvo brilhou em verde.`)
+      setTimeout(() => challenge && nextTarget(), 1100)
+    }
+  }
+
+  challengeHud.addEventListener('click', e => {
+    if (!challenge) return
+    if (e.target.closest('[data-ch-quit]')) { endChallenge(true); return }
+    if (e.target.closest('[data-ch-skip]') && !challenge.lock) {
+      challenge.lock = true
+      engine.flash(challenge.target, 0x2ecc71, 900)
+      renderChallenge('Pulou. O alvo brilhou em verde.')
+      setTimeout(() => challenge && nextTarget(), 900)
+    }
+  })
+
+  function endChallenge(quit) {
+    if (!challenge) return
+    clearInterval(challenge.timer)
+    const { score, misses } = challenge
+    challenge = null
+    challengeHud.classList.add('hidden')
+    panel.classList.remove('disabled')
+    toolbar.classList.remove('hidden')
+    if (!isNarrow()) togglePanel(true)
+    refreshLabels()
+    const r = game.finishChallenge(score)
+    renderTopbar()
+    openModal(`
+      <div class="result ${r.record && score ? 'pass' : ''}">
+        <div class="result-emoji" aria-hidden="true">${r.record && score ? '🏆' : '⚡'}</div>
+        <h2 id="modal-title">${quit ? 'Desafio encerrado' : 'Tempo esgotado!'}</h2>
+        <p>Você encontrou <b>${score}</b> parte(s)${misses ? ` e errou ${misses}` : ''}.</p>
+        <p>${r.record && score ? '🎉 Novo recorde!' : `Recorde: ${r.best}`}</p>
+      </div>
+      <div class="modal-row">
+        <button class="btn ghost" data-challenge-start>↻ Jogar de novo</button>
+        <button class="btn primary" data-close-modal>Continuar</button>
+      </div>`)
+    if (r.record && score) confetti()
+    announceAchievements(r.achievements)
+  }
+
+  // ---------- configurações e carregamento do corpo 3D ----------
+  function showSettings() {
+    const mode = game.getSetting('mode')
+    const sex = game.getSetting('sex')
+    const opt = (k, v, label, cur) => `<button class="seg ${cur === v ? 'on' : ''}" data-setting="${k}" data-value="${v}" aria-pressed="${cur === v}">${label}</button>`
+    openModal(`
+      <h2 id="modal-title">⚙ Configurações</h2>
+      <h3 class="levels-head">Modelo 3D</h3>
+      <div class="segmented">
+        ${opt('mode', 'realistic', '🫀 Realista', mode)}
+        ${opt('mode', 'light', '⚡ Leve', mode)}
+      </div>
+      <p class="hint">O modo realista usa um modelo anatômico de verdade (cerca de 8 MB). O modo leve é desenhado por código e funciona melhor em computadores e celulares mais simples.</p>
+      ${mode === 'realistic' ? `
+        <h3 class="levels-head">Corpo</h3>
+        <div class="segmented">
+          ${opt('sex', 'male', 'Masculino', sex)}
+          ${opt('sex', 'female', 'Feminino', sex)}
+        </div>
+        <p class="hint">Os órgãos do sistema genital não aparecem nesta versão.</p>` : ''}
+      <h3 class="levels-head">Rótulos</h3>
+      <div class="segmented">
+        ${opt('labels', 'on', 'Mostrar nomes', game.getSetting('labels') ? 'on' : 'off')}
+        ${opt('labels', 'off', 'Esconder nomes', game.getSetting('labels') ? 'on' : 'off')}
+      </div>
+      <div class="modal-row"><button class="btn primary" data-close-modal>Pronto</button></div>`)
+  }
+
+  function applySetting(k, v) {
+    if (k === 'labels') {
+      game.setSetting('labels', v === 'on')
+      refreshLabels()
+      renderToolbar()
+      showSettings()
+      return
+    }
+    if (game.getSetting(k) === v) return
+    game.setSetting(k, v)
+    closeModal({ silent: true })
+    loadBody()
+  }
+
+  function setLoader(pct, text) {
+    loader.classList.remove('hidden')
+    loader.querySelector('.ld-fill').style.width = Math.round(pct * 100) + '%'
+    loader.querySelector('.ld-text').textContent = text
+  }
+
+  let loadingNow = false
+  async function loadBody() {
+    if (loadingNow) return
+    loadingNow = true
+    deselect()
+    const mode = game.getSetting('mode')
+    const sex = game.getSetting('sex')
+    if (mode === 'light' || !modelUrls) {
+      engine.buildLight(systems)
+    } else {
+      setLoader(0, 'Carregando o corpo humano em 3D...')
+      try {
+        await engine.loadRealistic(systems, modelUrls[sex] ?? modelUrls.male, {
+          sex,
+          onProgress: p => setLoader(p, `Carregando o corpo humano em 3D... ${Math.round(p * 100)}%`),
+        })
+      } catch (err) {
+        console.error(err)
+        engine.buildLight(systems)
+        game.setSetting('mode', 'light')
+        toast('Não foi possível carregar o modelo realista. Usando o modo leve.')
+      }
+    }
+    loader.classList.add('hidden')
+    loadingNow = false
+    refreshLabels()
+    renderToolbar()
+    renderPanel()
+    renderTopbar()
+  }
+  loader.addEventListener('click', e => {
+    if (e.target.closest('[data-ld-light]')) {
+      game.setSetting('mode', 'light')
+      engine.buildLight(systems)
+      loader.classList.add('hidden')
+      renderToolbar()
+      renderPanel()
+    }
+  })
+
+  // ---------- certificado ----------
+  function showCertificate() {
+    openModal(`
+      <h2 id="modal-title">🎓 Certificado</h2>
+      <p>Digite seu nome para colocar no certificado. Ele não é salvo nem enviado para lugar nenhum.</p>
+      <input id="cert-name" type="text" maxlength="60" placeholder="Seu nome" aria-label="Seu nome" autocomplete="off">
+      <div class="modal-row">
+        <button class="btn ghost" data-close-modal>Cancelar</button>
+        <button class="btn primary" data-print>🖨 Imprimir ou salvar em PDF</button>
+      </div>`)
+  }
+
+  function printCertificate() {
+    const name = modal.querySelector('#cert-name')?.value.trim() || 'Estudante'
+    const li = game.levelInfo()
+    const date = new Date().toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' })
+    let cert = $('#certificate')
+    if (!cert) {
+      cert = document.createElement('div')
+      cert.id = 'certificate'
+      document.body.appendChild(cert)
+    }
+    cert.innerHTML = `
+      <div class="cert-inner">
+        <div class="cert-logo">🧬 BodyQuest</div>
+        <h1>Certificado de Conclusão</h1>
+        <p>Certificamos que</p>
+        <p class="cert-name">${esc(name)}</p>
+        <p>explorou o corpo humano em 3D e dominou todos os <b>${systems.length} sistemas</b>:
+          ${systems.map(s => esc(s.name.replace('Sistema ', ''))).join(', ')}.</p>
+        <p>Nível alcançado: <b>${esc(li.title)}</b> · ${li.xp} XP</p>
+        <p class="cert-date">${esc(date)}</p>
+      </div>`
+    closeModal({ silent: true })
+    window.print()
   }
 
   // ---------- início ----------
   renderTopbar()
   renderPanel()
+  renderToolbar()
   if (!isNarrow()) togglePanel(true)
   if (!game.state.helpSeen) {
     showHelp()
     game.markHelpSeen()
   }
+  loadBody()
+
+  return { loadBody }
 }
+

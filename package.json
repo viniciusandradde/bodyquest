@@ -11,11 +11,13 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "three": "^0.184.0"
+    "open-anatomy-3d": "^0.1.0",
+    "three": "^0.184.0",
+    "three-mesh-bvh": "^0.10.0"
   },
   "devDependencies": {
-    "vitest": "^5.1.2",
-    "vite": "^8.0.16"
+    "vite": "^8.0.16",
+    "vitest": "^5.1.2"
   },
   "description": "Jogo educativo em 3D para estudantes de 10 a 15 anos aprenderem os sistemas do corpo humano.",
   "license": "MIT",

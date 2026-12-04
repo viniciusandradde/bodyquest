@@ -21,8 +21,49 @@ export default {
   ],
   parts: [
     {
+      id: 'mouth',
+      name: 'Dentes e glândulas salivares',
+      models: ['teeth', 'salivary_glands'],
+      info: {
+        function: 'A digestão começa na boca. Os dentes cortam e trituram a comida em pedaços pequenos, o que se chama digestão mecânica, e as glândulas salivares soltam a saliva, que amolece o alimento e já começa a digerir o amido do pão, do arroz e da batata. A língua mistura tudo e forma uma bolinha fácil de engolir.',
+        facts: [
+          'As crianças têm 20 dentes de leite, que aos poucos são trocados pelos dentes permanentes; um adulto pode ter até 32 dentes.',
+          'As glândulas salivares produzem cerca de 1 litro de saliva por dia.',
+          'O esmalte, a camada branca que cobre os dentes, é a substância mais dura do corpo humano.',
+        ],
+        bioengineering: 'Dentistas usam scanners que fotografam a boca em 3D e impressoras que fabricam coroas e aparelhos sob medida. Os implantes dentários são pinos de titânio colocados no osso da mandíbula, onde se firmam com o tempo para segurar um dente artificial. No Brasil, o SUS oferece atendimento odontológico pelo programa Brasil Sorridente.',
+        healthTip: 'Escove os dentes depois das refeições e antes de dormir, e use o fio dental todos os dias para limpar entre eles. Trocar doces por frutas nos lanches também protege o esmalte.',
+      },
+      quiz: [
+        {
+          question: 'Quantos dentes de leite uma criança costuma ter?',
+          choices: ['12', '20', '28', '32'],
+          answer: 1,
+          explain: 'São 20 dentes de leite, que depois dão lugar aos dentes permanentes, até 32 num adulto.',
+        },
+        {
+          question: 'Que parte dos alimentos a saliva já começa a digerir na boca?',
+          choices: ['A gordura', 'A proteína da carne', 'O amido do pão e do arroz', 'A água'],
+          answer: 2,
+          explain: 'A saliva tem uma enzima que começa a quebrar o amido; por isso o pão fica um pouco adocicado se você mastigar bastante.',
+        },
+        {
+          question: 'O que é a digestão mecânica que acontece na boca?',
+          choices: [
+            'O fígado produzindo bile',
+            'O estômago produzindo ácido',
+            'O intestino absorvendo nutrientes',
+            'Os dentes cortando e triturando a comida',
+          ],
+          answer: 3,
+          explain: 'Na digestão mecânica, os dentes quebram a comida em pedaços menores, o que facilita o trabalho das enzimas.',
+        },
+      ],
+    },
+    {
       id: 'esophagus',
       name: 'Esôfago',
+      models: ['esophagus'],
       build() {
         const tube = tubeMesh([
           { x: 0, y: 1.44, z: -0.005 },
@@ -84,6 +125,7 @@ export default {
     {
       id: 'stomach',
       name: 'Estômago',
+      models: ['stomach'],
       build() {
         const body = ellipsoidMesh(0.042, 0.058, 0.04, '#e0986b')
         place(body, BODY.stomach.x, BODY.stomach.y, BODY.stomach.z, { z: 0.5 })
@@ -130,6 +172,7 @@ export default {
     {
       id: 'liver',
       name: 'Fígado',
+      models: ['liver'],
       build() {
         const lobe = ellipsoidMesh(0.1, 0.052, 0.075, '#8d3b2f')
         place(lobe, BODY.liver.x, BODY.liver.y, BODY.liver.z, { z: -0.15 })
@@ -179,8 +222,44 @@ export default {
       ],
     },
     {
+      id: 'gallbladder',
+      name: 'Vesícula biliar',
+      models: ['gallbladder'],
+      info: {
+        function: 'A vesícula biliar é uma bolsinha em forma de pera que fica embaixo do fígado. Ela guarda a bile, o líquido esverdeado que o fígado produz, e a deixa mais concentrada. Quando você come algo com gordura, a vesícula se aperta e solta a bile no intestino delgado, onde ela ajuda a digerir as gorduras.',
+        facts: [
+          'Num adulto, a vesícula mede cerca de 8 centímetros e guarda perto de 50 mililitros de bile.',
+          'A bile age como o detergente na louça: separa a gordura em gotinhas menores, que as enzimas conseguem digerir.',
+          'É possível viver bem sem a vesícula: nesse caso, a bile vai direto do fígado para o intestino, aos poucos.',
+        ],
+        bioengineering: 'Quando a vesícula precisa ser retirada, cirurgiões costumam fazer uma videolaparoscopia: pequenos cortes por onde passam uma câmera e pinças finas. Essa técnica, que depende da engenharia de câmeras e instrumentos, deixa a recuperação mais rápida. O ultrassom, que usa ondas sonoras, mostra a vesícula sem nenhum corte.',
+        healthTip: 'Fazer as refeições em horários regulares e comer frutas, verduras e pouca fritura ajuda o fígado e a vesícula a trabalharem bem.',
+      },
+      quiz: [
+        {
+          question: 'O que a vesícula biliar guarda?',
+          choices: ['Insulina', 'A bile feita pelo fígado', 'Urina', 'Saliva'],
+          answer: 1,
+          explain: 'A vesícula armazena e concentra a bile produzida pelo fígado até a hora da digestão.',
+        },
+        {
+          question: 'A bile ajuda principalmente na digestão de qual tipo de alimento?',
+          choices: ['Das fibras', 'Da água', 'Das gorduras', 'Dos sais minerais'],
+          answer: 2,
+          explain: 'A bile separa a gordura em gotinhas, deixando mais fácil para as enzimas digerirem.',
+        },
+        {
+          question: 'Onde fica a vesícula biliar?',
+          choices: ['Dentro do estômago', 'Atrás do coração', 'Ao lado da bexiga', 'Embaixo do fígado'],
+          answer: 3,
+          explain: 'A vesícula fica encaixada na parte de baixo do fígado, do lado direito da barriga.',
+        },
+      ],
+    },
+    {
       id: 'pancreas',
       name: 'Pâncreas',
+      models: ['pancreas'],
       build() {
         const tail = capsuleMesh(
           { x: -0.03, y: 1.06, z: 0.005 },
@@ -231,6 +310,7 @@ export default {
     {
       id: 'small-intestine',
       name: 'Intestino delgado',
+      models: ['small_intestine'],
       build() {
         const coil = tubeMesh([
           { x: 0.025, y: 1.02, z: 0.025 },
@@ -287,6 +367,7 @@ export default {
     {
       id: 'large-intestine',
       name: 'Intestino grosso',
+      models: ['colon', 'appendix'],
       build() {
         const frame = tubeMesh([
           { x: -0.085, y: 0.92, z: 0.03 },

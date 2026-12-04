@@ -2,6 +2,9 @@
 import { describe, it, expect } from 'vitest'
 import * as THREE from 'three'
 import { systems } from '../src/systems/index.js'
+import catalog from 'open-anatomy-3d/catalog.json' with { type: 'json' }
+
+const CATALOG_KEYS = new Set(catalog.map(s => s.key))
 
 const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/
 const EM_DASH = /—/
@@ -20,6 +23,11 @@ describe('registro de sistemas', () => {
     const ids = systems.map(s => s.id)
     expect(new Set(ids).size).toBe(ids.length)
     for (const s of systems) expect(typeof s.order).toBe('number')
+  })
+
+  it('não usa a mesma estrutura do modelo em duas partes', () => {
+    const used = systems.flatMap(s => s.parts.flatMap(p => p.models ?? []))
+    expect(used.filter((k, i) => used.indexOf(k) !== i)).toEqual([])
   })
 
   it('não repete ids de partes dentro do jogo todo', () => {
@@ -85,7 +93,13 @@ for (const sys of systems) {
           }
         })
 
-        it('constrói geometria válida, sem materiais compartilhados', () => {
+        it('aponta para estruturas reais do modelo ou tem geometria própria', () => {
+          const hasModels = Array.isArray(part.models) && part.models.length > 0
+          expect(hasModels || typeof part.anchored === 'function' || typeof part.build === 'function').toBe(true)
+          for (const k of part.models ?? []) expect(CATALOG_KEYS.has(k), `chave desconhecida: ${k}`).toBe(true)
+        })
+
+        it.runIf(typeof part.build === 'function')('constrói geometria válida, sem materiais compartilhados', () => {
           const obj = part.build()
           expect(obj).toBeInstanceOf(THREE.Object3D)
           const meshes = []
@@ -102,7 +116,7 @@ for (const sys of systems) {
 
     it('fica abaixo de ~60 meshes', () => {
       let n = 0
-      for (const p of sys.parts) p.build().traverse(o => { if (o.isMesh) n++ })
+      for (const p of sys.parts) p.build?.().traverse(o => { if (o.isMesh) n++ })
       expect(n).toBeLessThanOrEqual(60)
     })
   })

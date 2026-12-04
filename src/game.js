@@ -33,6 +33,11 @@ export const ACHIEVEMENTS = [
   { id: 'persistencia', icon: '💪', title: 'Persistência', desc: 'Passe em um quiz depois de ter tentado antes sem passar.' },
   { id: 'dicionario-vivo', icon: '📖', title: 'Dicionário vivo', desc: 'Abra o glossário de termos.' },
   { id: 'bons-ouvidos', icon: '🔊', title: 'Bons ouvidos', desc: 'Use o botão "Ouvir" em um cartão.' },
+  { id: 'sequencia-3', icon: '🔥', title: 'Em chamas', desc: 'Estude 3 dias seguidos.' },
+  { id: 'sequencia-7', icon: '🌟', title: 'Semana completa', desc: 'Estude 7 dias seguidos.' },
+  { id: 'revisao-feita', icon: '🧠', title: 'Memória afiada', desc: 'Termine uma revisão inteligente.' },
+  { id: 'relampago', icon: '⚡', title: 'Relâmpago', desc: 'Encontre 10 partes em um Desafio Relâmpago.' },
+  { id: 'dissecacao', icon: '🔬', title: 'Olhar de cientista', desc: 'Esconda uma parte para ver o que há atrás dela.' },
   { id: 'corpo-dominado', icon: '🎓', title: 'Corpo humano dominado', desc: 'Domine todos os sistemas do corpo.' },
 ]
 
@@ -54,13 +59,30 @@ export function shuffleChoices(q, rand = Math.random) {
   }
 }
 
+export const CHALLENGE_SECONDS = 60
+export const CHALLENGE_MIN_PARTS = 5
+// Intervalos da revisão inteligente (em dias) para as caixas 1, 2 e 3 (sistema de Leitner).
+export const REVIEW_INTERVALS = [0, 1, 3, 7]
+export const REVIEW_PER_SESSION = 8
+
+const DEFAULT_SETTINGS = { mode: 'realistic', sex: 'male', labels: false }
+
 const freshState = () => ({
   version: 2,
   learned: {},
   quizBest: {},
   achievements: {},
+  review: {},
+  streak: { last: null, count: 0, best: 0 },
+  challengeBest: 0,
+  settings: { ...DEFAULT_SETTINGS },
   helpSeen: false,
 })
+
+// Dia local como número inteiro (dias desde 1970), para a sequência e a revisão.
+export function dayNumber(date = new Date()) {
+  return Math.floor((date.getTime() - date.getTimezoneOffset() * 60000) / 86400000)
+}
 
 // Memória de reserva para quando o localStorage não estiver disponível
 // (modo anônimo de alguns navegadores, bloqueio da escola etc.).
@@ -82,7 +104,7 @@ function storage() {
   }
 }
 
-export function createGame(systems, { store = storage(), rand = Math.random } = {}) {
+export function createGame(systems, { store = storage(), rand = Math.random, today = () => dayNumber() } = {}) {
   const partKeys = new Set(systems.flatMap(s => s.parts.map(p => s.id + '/' + p.id)))
   const totalParts = partKeys.size
 
@@ -117,6 +139,10 @@ export function createGame(systems, { store = storage(), rand = Math.random } = 
     st.learned = Object.fromEntries(Object.keys(st.learned ?? {}).filter(k => partKeys.has(k)).map(k => [k, true]))
     st.quizBest = st.quizBest && typeof st.quizBest === 'object' ? st.quizBest : {}
     st.achievements = st.achievements && typeof st.achievements === 'object' ? st.achievements : {}
+    st.review = st.review && typeof st.review === 'object' ? st.review : {}
+    st.streak = { last: null, count: 0, best: 0, ...(st.streak ?? {}) }
+    st.settings = { ...DEFAULT_SETTINGS, ...(st.settings ?? {}) }
+    st.challengeBest = Number(st.challengeBest) || 0
     return st
   }
 
@@ -174,6 +200,7 @@ export function createGame(systems, { store = storage(), rand = Math.random } = 
     if (state.learned[key] || !partKeys.has(key)) return null
     const before = levelInfo().level
     state.learned[key] = true
+    touchStreak()
     const achievements = checkAchievements()
     save()
     return { gained: XP.learn, leveledUp: levelInfo().level > before, achievements }
@@ -197,15 +224,17 @@ export function createGame(systems, { store = storage(), rand = Math.random } = 
   const allMastered = () => systems.every(s => masteryOf(s.id) != null)
 
   // ---------- quiz ----------
-  function buildQuiz(sys) {
-    const locate = shuffle([...sys.parts], rand).map(p => ({
+  // canLocate(chave) diz se a parte existe na cena 3D atual (no modo leve algumas não existem).
+  function buildQuiz(sys, { canLocate = () => true } = {}) {
+    const locatable = sys.parts.filter(p => canLocate(sys.id + '/' + p.id))
+    const locate = shuffle([...locatable], rand).map(p => ({
       type: 'locate',
       partKey: sys.id + '/' + p.id,
       name: p.name,
     }))
     // Escolhe perguntas de partes diferentes primeiro, para cobrir o sistema todo.
     const byPart = sys.parts.map(p => shuffle(
-      (p.quiz ?? []).map(q => ({ type: 'mcq', partKey: sys.id + '/' + p.id, partName: p.name, ...q })),
+      (p.quiz ?? []).map((q, qi) => ({ type: 'mcq', partKey: sys.id + '/' + p.id, partName: p.name, qid: `${sys.id}/${p.id}#${qi}`, ...q })),
       rand,
     ))
     const picked = []
@@ -220,7 +249,7 @@ export function createGame(systems, { store = storage(), rand = Math.random } = 
     const mcq = picked.map(q => shuffleChoices(q, rand))
     // Intercala: começa com localizar, depois mistura.
     const questions = shuffle([...locate.slice(1), ...mcq], rand)
-    questions.unshift(locate[0])
+    if (locate[0]) questions.unshift(locate[0])
     return { system: sys, questions, i: 0, correct: 0, mistakes: [], finished: false }
   }
 
@@ -229,6 +258,7 @@ export function createGame(systems, { store = storage(), rand = Math.random } = 
     const correct = q.type === 'locate' ? payload === q.partKey : payload === q.answer
     if (correct) session.correct++
     else session.mistakes.push({ q, given: payload })
+    if (q.qid) scheduleReview(q.qid, correct, session.isReview)
     return { correct, q }
   }
 
@@ -256,6 +286,7 @@ export function createGame(systems, { store = storage(), rand = Math.random } = 
     } else {
       state.quizBest[sys.id] = { ...prev, attempts, passed: passed || !!prev.passed }
     }
+    touchStreak()
     const achievements = checkAchievements({ quizPct: pct, passed, failedBefore })
     save()
     const xpAfter = computeXP()
@@ -270,6 +301,89 @@ export function createGame(systems, { store = storage(), rand = Math.random } = 
       allMastered: allMastered(),
       achievements,
     }
+  }
+
+  // ---------- sequência de dias ----------
+  function touchStreak() {
+    const d = today()
+    const st = state.streak
+    if (st.last === d) return
+    st.count = st.last === d - 1 ? st.count + 1 : 1
+    st.last = d
+    st.best = Math.max(st.best, st.count)
+  }
+  // Sequência atual: zera se a pessoa pulou um dia inteiro.
+  const streakCount = () => (state.streak.last != null && state.streak.last >= today() - 1 ? state.streak.count : 0)
+  const studiedToday = () => state.streak.last === today()
+
+  // ---------- revisão inteligente (repetição espaçada) ----------
+  const findQuestion = qid => {
+    const [key, idx] = qid.split('#')
+    const [sysId, partId] = key.split('/')
+    const sys = systems.find(s => s.id === sysId)
+    const part = sys?.parts.find(p => p.id === partId)
+    const q = part?.quiz?.[Number(idx)]
+    return q ? { sys, part, q } : null
+  }
+
+  function scheduleReview(qid, correct, inReview) {
+    const item = state.review[qid]
+    if (!correct) {
+      state.review[qid] = { box: 1, due: today() }
+    } else if (item && inReview) {
+      const box = item.box + 1
+      if (box >= REVIEW_INTERVALS.length) delete state.review[qid]
+      else state.review[qid] = { box, due: today() + REVIEW_INTERVALS[box] }
+    }
+  }
+
+  const reviewDue = () => Object.entries(state.review)
+    .filter(([qid, it]) => it.due <= today() && findQuestion(qid))
+    .map(([qid]) => qid)
+  const reviewTotal = () => Object.keys(state.review).filter(findQuestion).length
+
+  function buildReview() {
+    const due = shuffle(reviewDue(), rand).slice(0, REVIEW_PER_SESSION)
+    const questions = due.map(qid => {
+      const { sys, part, q } = findQuestion(qid)
+      return shuffleChoices({ type: 'mcq', partKey: sys.id + '/' + part.id, partName: part.name, qid, ...q }, rand)
+    })
+    return { system: null, isReview: true, questions, i: 0, correct: 0, mistakes: [], finished: false }
+  }
+
+  function finishReview(session) {
+    touchStreak()
+    const out = []
+    if (session.questions.length) unlock('revisao-feita', out)
+    out.push(...checkAchievements())
+    save()
+    return {
+      correct: session.correct,
+      total: session.questions.length,
+      pct: session.questions.length ? Math.round((session.correct / session.questions.length) * 100) : 0,
+      mistakes: session.mistakes,
+      remaining: reviewDue().length,
+      achievements: out,
+    }
+  }
+
+  // ---------- desafio relâmpago ----------
+  function finishChallenge(score) {
+    touchStreak()
+    const record = score > state.challengeBest
+    if (record) state.challengeBest = score
+    const out = []
+    if (score >= 10) unlock('relampago', out)
+    out.push(...checkAchievements())
+    save()
+    return { score, best: state.challengeBest, record, achievements: out }
+  }
+
+  // ---------- configurações ----------
+  const getSetting = k => state.settings[k]
+  function setSetting(k, val) {
+    state.settings[k] = val
+    save()
   }
 
   // ---------- conquistas ----------
@@ -290,6 +404,8 @@ export function createGame(systems, { store = storage(), rand = Math.random } = 
     if (ctx.passed) unlock('aprovado', out)
     if (ctx.quizPct === 100) unlock('nota-dez', out)
     if (ctx.passed && ctx.failedBefore) unlock('persistencia', out)
+    if (streakCount() >= 3) unlock('sequencia-3', out)
+    if (streakCount() >= 7) unlock('sequencia-7', out)
     if (allMastered()) unlock('corpo-dominado', out)
     return out
   }
@@ -304,7 +420,7 @@ export function createGame(systems, { store = storage(), rand = Math.random } = 
   const hasAchievement = id => !!state.achievements[id]
 
   function reset() {
-    state = { ...freshState(), helpSeen: true }
+    state = { ...freshState(), helpSeen: true, settings: { ...state.settings } }
     save()
   }
   function markHelpSeen() {
@@ -318,6 +434,9 @@ export function createGame(systems, { store = storage(), rand = Math.random } = 
     computeXP, levelInfo, learnPart, isLearned, progress, canQuiz,
     masteryOf, bestOf, learnedCount, masteredCount, allMastered, quizLength,
     buildQuiz, answer, advance, finishQuiz,
+    buildReview, finishReview, reviewDue, reviewTotal,
+    finishChallenge, streakCount, studiedToday,
+    getSetting, setSetting,
     trigger, hasAchievement,
     reset, markHelpSeen,
   }

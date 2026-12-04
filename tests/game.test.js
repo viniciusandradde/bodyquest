@@ -155,3 +155,77 @@ describe('salvamento', () => {
     expect(g.learnedCount()).toBe(0)
   })
 })
+
+describe('sequência de dias', () => {
+  it('conta dias seguidos e zera quando pula um dia', () => {
+    let d = 1000
+    const g = createGame(SYSTEMS, { store: memStore(), today: () => d })
+    g.learnPart('a/p0')
+    expect(g.streakCount()).toBe(1)
+    d = 1001; g.learnPart('a/p1')
+    d = 1002; g.learnPart('a/p2')
+    expect(g.streakCount()).toBe(3)
+    expect(g.hasAchievement('sequencia-3')).toBe(true)
+    d = 1005
+    expect(g.streakCount()).toBe(0)
+  })
+})
+
+describe('revisão inteligente', () => {
+  it('erros entram na revisão e saem depois de acertos espaçados', () => {
+    let d = 500
+    const g = createGame(SYSTEMS, { store: memStore(), today: () => d })
+    learnAll(g, SYSTEMS[0])
+    playQuiz(g, SYSTEMS[0], 0) // erra tudo
+    const due = g.reviewDue().length
+    expect(due).toBeGreaterThan(0)
+    for (const days of [0, 1, 3, 7]) {
+      d += days
+      const r = g.buildReview()
+      r.questions.forEach(q => { g.answer(r, q.answer); g.advance(r) })
+      g.finishReview(r)
+    }
+    expect(g.reviewTotal()).toBe(0)
+    expect(g.hasAchievement('revisao-feita')).toBe(true)
+  })
+
+  it('a revisão embaralha mas mantém a resposta certa', () => {
+    const g = createGame(SYSTEMS, { store: memStore() })
+    learnAll(g, SYSTEMS[0])
+    playQuiz(g, SYSTEMS[0], 0)
+    const r = g.buildReview()
+    for (const q of r.questions) expect(q.choices[q.answer]).toBe(['a', 'b', 'c', 'd'][Number(q.qid.split('#')[1]) % 4])
+  })
+})
+
+describe('desafio relâmpago', () => {
+  it('guarda o recorde e dá conquista com 10 acertos', () => {
+    const g = createGame(SYSTEMS, { store: memStore() })
+    expect(g.finishChallenge(4).record).toBe(true)
+    expect(g.finishChallenge(2).record).toBe(false)
+    const r = g.finishChallenge(10)
+    expect(r.best).toBe(10)
+    expect(r.achievements.map(a => a.id)).toContain('relampago')
+  })
+})
+
+describe('quiz no modo leve', () => {
+  it('não pede para localizar partes que não estão na cena', () => {
+    const g = createGame(SYSTEMS, { store: memStore() })
+    const q = g.buildQuiz(SYSTEMS[1], { canLocate: k => k !== 'b/p0' })
+    const loc = q.questions.filter(x => x.type === 'locate').map(x => x.partKey)
+    expect(loc).not.toContain('b/p0')
+    expect(loc).toHaveLength(3)
+  })
+})
+
+describe('configurações', () => {
+  it('salva configurações e mantém no reset', () => {
+    const store = memStore()
+    const g = createGame(SYSTEMS, { store })
+    expect(g.getSetting('mode')).toBe('realistic')
+    g.setSetting('sex', 'female')
+    g.reset()
+    expect(createGame(SYSTEMS, { store }).getSetting('sex')).toBe('female')
+  })
+})

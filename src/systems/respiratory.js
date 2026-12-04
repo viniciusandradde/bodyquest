@@ -45,8 +45,52 @@ export default {
   ],
   parts: [
     {
+      id: 'pharynx',
+      name: 'Faringe',
+      models: ['pharynx'],
+      info: {
+        function:
+          'A faringe é a garganta, um tubo de músculo que fica atrás do nariz e da boca. Ela é um caminho compartilhado: por ela passam tanto o ar, que segue para a laringe, quanto a comida, que segue para o esôfago. Quando você engole, a epiglote, uma tampinha de cartilagem, fecha a entrada da laringe para a comida não ir para o lugar errado.',
+        facts: [
+          'Perto da faringe ficam as amígdalas, grupos de células de defesa que ajudam a vigiar o que entra pela boca e pelo nariz.',
+          'Engolir é tão bem coordenado que, por um instante, a respiração para enquanto a comida passa.',
+          'Quando a garganta fica irritada num resfriado, muitas vezes é a faringe que está inflamada: isso se chama faringite.',
+        ],
+        bioengineering:
+          'Médicos e fonoaudiólogos usam a videoendoscopia, uma câmera minúscula na ponta de um tubo fino, para ver a faringe por dentro enquanto a pessoa engole. Com essas imagens, eles ajudam pacientes que têm dificuldade para engolir. Alguns aparelhos usados durante o sono sopram ar de leve para manter a faringe aberta e ajudar pessoas que roncam muito a respirar melhor.',
+        healthTip:
+          'Mastigue bem, coma com calma e evite falar ou rir com a boca cheia. Assim a epiglote tem tempo de fechar a passagem do ar na hora certa.',
+      },
+      quiz: [
+        {
+          question: 'O que passa pela faringe?',
+          choices: ['Só o ar', 'Só a comida', 'O ar e a comida', 'O sangue'],
+          answer: 2,
+          explain: 'A faringe é um caminho compartilhado: o ar segue para a laringe e a comida segue para o esôfago.',
+        },
+        {
+          question: 'Que estruturas de defesa ficam perto da faringe?',
+          choices: ['Os alvéolos', 'As amígdalas', 'Os brônquios', 'As costelas'],
+          answer: 1,
+          explain: 'As amígdalas têm células de defesa que vigiam o que entra pela boca e pelo nariz.',
+        },
+        {
+          question: 'Por que é melhor não falar com a boca cheia?',
+          choices: [
+            'Porque a comida esfria mais rápido',
+            'Porque os dentes param de mastigar',
+            'Porque o estômago fica cheio de ar',
+            'Porque a epiglote precisa fechar a passagem do ar na hora de engolir',
+          ],
+          answer: 3,
+          explain: 'Falar abre a passagem do ar, e a comida pode escorregar para a laringe se a epiglote não fechar a tempo.',
+        },
+      ],
+    },
+    {
       id: 'larynx',
       name: 'Laringe',
+      models: ['larynx'],
       build() {
         // Perfil de torno: uma caixinha curta de cartilagem, mais larga logo abaixo
         // do meio e fechada nas duas pontas. Meia altura 0,0175 (altura total 0,035), raio máx. 0,018.
@@ -111,6 +155,7 @@ export default {
     {
       id: 'trachea',
       name: 'Traqueia',
+      models: ['trachea'],
       build() {
         const tube = tubeMesh(
           [
@@ -189,6 +234,7 @@ export default {
     {
       id: 'bronchi',
       name: 'Brônquios',
+      models: ['bronchi'],
       build() {
         const branches = SIDES.flatMap((side) => {
           const main = tubeMesh(
@@ -269,6 +315,7 @@ export default {
     {
       id: 'lung-right',
       name: 'Pulmão direito',
+      models: ['lung_r'],
       build() {
         return group(...lungMeshes(BODY.lungR, 0.068))
       },
@@ -314,6 +361,7 @@ export default {
     {
       id: 'lung-left',
       name: 'Pulmão esquerdo',
+      models: ['lung_l'],
       build() {
         // Um pouco mais estreito que o pulmão direito: a incisura cardíaca
         // deixa espaço para o coração deste lado.
@@ -361,6 +409,7 @@ export default {
     {
       id: 'diaphragm',
       name: 'Diafragma',
+      models: ['diaphragm'],
       build() {
         const dome = ellipsoidMesh(0.15, 0.055, 0.105, '#b06a5a', {
           thetaLength: Math.PI / 2,

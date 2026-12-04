@@ -55,6 +55,7 @@ export default {
     {
       id: 'arm-muscles',
       name: 'Bíceps e tríceps',
+      models: ['upper_arm_muscles_l', 'upper_arm_muscles_r', 'forearm_muscles_l', 'forearm_muscles_r', 'hand_muscles_l', 'hand_muscles_r'],
       build() {
         const meshes = []
         for (const side of SIDES) {
@@ -117,8 +118,57 @@ export default {
       ],
     },
     {
+      id: 'shoulders-back',
+      name: 'Pescoço, ombros e costas',
+      models: ['neck_muscles_l', 'neck_muscles_r', 'deltoid_l', 'deltoid_r', 'trapezius_l', 'trapezius_r', 'back_muscles_l', 'back_muscles_r', 'rotator_cuff_l', 'rotator_cuff_r', 'shoulder_muscles_l', 'shoulder_muscles_r'],
+      info: {
+        function:
+          'Os músculos do pescoço, dos ombros e das costas seguram a cabeça, levantam os braços e ajudam você a ficar em pé. O deltoide, que dá o formato arredondado do ombro, levanta o braço para o lado. O trapézio e os músculos das costas puxam os ombros para trás e mantêm a coluna firme.',
+        facts: [
+          'O trapézio tem esse nome porque os dois lados juntos formam um desenho parecido com um trapézio nas costas.',
+          'O manguito rotador é um grupo de 4 músculos pequenos que mantêm o osso do braço bem encaixado no ombro.',
+          'A cabeça de um adulto pesa cerca de 5 quilos, e são os músculos do pescoço que a mantêm equilibrada o dia todo.',
+        ],
+        bioengineering:
+          'Fisioterapeutas e engenheiros usam a eletromiografia, um exame com sensores que medem a atividade elétrica dos músculos, para estudar a postura e planejar exercícios. Alguns exoesqueletos de ombro ajudam trabalhadores que passam horas com os braços levantados. A ergonomia, a ciência que adapta cadeiras, mesas e ferramentas ao corpo, também usa esses estudos.',
+        healthTip:
+          'Segure o celular na altura dos olhos em vez de dobrar o pescoço para baixo. Depois de muito tempo sentado, levante e gire os ombros devagar.',
+      },
+      quiz: [
+        {
+          question: 'Qual músculo dá o formato arredondado do ombro?',
+          choices: ['O bíceps', 'O trapézio', 'O deltoide', 'O diafragma'],
+          answer: 2,
+          explain: 'O deltoide cobre o ombro como uma capa e levanta o braço para o lado.',
+        },
+        {
+          question: 'O que é o manguito rotador?',
+          choices: [
+            'Um osso do pescoço',
+            'Um grupo de músculos que segura o braço encaixado no ombro',
+            'Um tendão do calcanhar',
+            'Um nervo das costas',
+          ],
+          answer: 1,
+          explain: 'Os 4 músculos do manguito rotador abraçam o ombro e mantêm o osso do braço no lugar.',
+        },
+        {
+          question: 'Por que os músculos do pescoço trabalham o dia todo?',
+          choices: [
+            'Para fazer o coração bater',
+            'Para empurrar a comida até o estômago',
+            'Para produzir a voz',
+            'Para equilibrar o peso da cabeça',
+          ],
+          answer: 3,
+          explain: 'A cabeça é pesada, e os músculos do pescoço a seguram e a movem o tempo todo em que você está acordado.',
+        },
+      ],
+    },
+    {
       id: 'pectorals',
       name: 'Peitorais',
+      models: ['chest_muscles_l', 'chest_muscles_r'],
       build() {
         const meshes = SIDES.map((side) => {
           const pec = ellipsoidMesh(0.072, 0.046, 0.016, MUSCLE, SEG)
@@ -176,6 +226,7 @@ export default {
     {
       id: 'abdominals',
       name: 'Abdominais',
+      models: ['abdominal_muscles'],
       build() {
         const rows = [1.13, 1.065, 1.0]
         const meshes = []
@@ -233,8 +284,52 @@ export default {
       ],
     },
     {
+      id: 'glutes',
+      name: 'Glúteos e quadril',
+      models: ['gluteal_l', 'gluteal_r', 'iliopsoas_l', 'iliopsoas_r'],
+      info: {
+        function:
+          'Os glúteos são os músculos grandes do bumbum, e o iliopsoas é um músculo profundo que liga a coluna e a pelve à coxa. Os glúteos esticam o quadril e empurram o corpo para a frente quando você anda, sobe escadas ou levanta da cadeira. O iliopsoas faz o contrário: dobra o quadril e levanta a perna, como quando você chuta uma bola.',
+        facts: [
+          'O glúteo máximo é o maior músculo do corpo humano.',
+          'Os glúteos ajudam a manter o corpo em pé e equilibrado, sem tombar para a frente.',
+          'O iliopsoas fica escondido bem no fundo da barriga, ao lado da coluna, e desce até a parte de cima do fêmur.',
+        ],
+        bioengineering:
+          'Engenheiros de biomecânica usam câmeras e plataformas que medem a força dos pés no chão para estudar como os glúteos trabalham na corrida e no salto. Esses estudos ajudam a criar próteses de perna e tênis esportivos melhores e ajudam fisioterapeutas a planejar a recuperação depois de uma lesão.',
+        healthTip:
+          'Ficar muito tempo sentado deixa o quadril rígido. Levante, caminhe, suba escadas e brinque de agachar para manter esses músculos fortes.',
+      },
+      quiz: [
+        {
+          question: 'Qual é o maior músculo do corpo humano?',
+          choices: ['O glúteo máximo', 'O bíceps', 'O deltoide', 'O peitoral maior'],
+          answer: 0,
+          explain: 'O glúteo máximo, no bumbum, é o maior músculo do corpo e é muito usado para andar e subir.',
+        },
+        {
+          question: 'Qual movimento o iliopsoas ajuda a fazer?',
+          choices: [
+            'Fechar a mão',
+            'Virar a cabeça',
+            'Levantar a perna dobrando o quadril',
+            'Abrir a boca',
+          ],
+          answer: 2,
+          explain: 'O iliopsoas puxa a coxa para cima e dobra o quadril, como no movimento de chutar ou de marchar.',
+        },
+        {
+          question: 'Em qual destas atividades os glúteos trabalham bastante?',
+          choices: ['Piscar os olhos', 'Mastigar', 'Respirar dormindo', 'Subir escadas'],
+          answer: 3,
+          explain: 'Para subir um degrau, os glúteos esticam o quadril e empurram o corpo para cima.',
+        },
+      ],
+    },
+    {
       id: 'thigh-muscles',
       name: 'Quadríceps e posteriores da coxa',
+      models: ['quadriceps_l', 'quadriceps_r', 'hamstrings_l', 'hamstrings_r', 'adductors_l', 'adductors_r'],
       build() {
         const meshes = []
         for (const side of SIDES) {
@@ -310,6 +405,7 @@ export default {
     {
       id: 'calf-muscles',
       name: 'Panturrilhas',
+      models: ['calf_l', 'calf_r', 'shin_muscles_l', 'shin_muscles_r', 'foot_muscles_l', 'foot_muscles_r'],
       build() {
         const meshes = []
         for (const side of SIDES) {

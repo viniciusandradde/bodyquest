@@ -16,7 +16,7 @@ export default {
   intro:
     'O sistema endócrino é formado por glândulas que produzem hormônios: mensageiros químicos que viajam pelo sangue e avisam outras partes do corpo o que fazer. Os hormônios controlam o crescimento, a energia, o sono e a resposta ao estresse. O pâncreas, além de ajudar na digestão, produz a insulina, que controla o açúcar no sangue. Na puberdade, a hipófise comanda outras glândulas a liberar os hormônios que fazem o corpo amadurecer, uma fase natural da vida de todo mundo.',
   color: '#f15bb5',
-  order: 7,
+  order: 8,
   bncc: ['EF08CI08'],
   glossary: [
     { term: 'Hormônio', def: 'Substância química produzida por uma glândula que viaja pelo sangue e leva uma mensagem a outras partes do corpo.' },
@@ -29,6 +29,7 @@ export default {
     {
       id: 'pituitary',
       name: 'Hipófise',
+      models: ['pituitary'],
       build() {
         const gland = ellipsoidMesh(0.009, 0.0075, 0.009, '#d98880', {
           widthSegments: 16,
@@ -97,6 +98,28 @@ export default {
     {
       id: 'thyroid',
       name: 'Tireoide',
+      // A tireoide não existe no modelo realista: é desenhada logo abaixo da
+      // laringe, abraçando a frente da traqueia.
+      anchored(box) {
+        const larynx = box('larynx')
+        const trachea = box('trachea')
+        if (!larynx || !trachea) return null
+        const color = '#b8565e'
+        const cx = (trachea.min.x + trachea.max.x) / 2
+        const half = (trachea.max.x - trachea.min.x) / 2
+        const y = larynx.min.y - 0.012
+        const z = trachea.max.z - 0.002
+        const lobeL = ellipsoidMesh(0.008, 0.019, 0.008, color)
+        place(lobeL, cx + half + 0.004, y, z - 0.004, { z: -0.15 })
+        const lobeR = ellipsoidMesh(0.008, 0.019, 0.008, color)
+        place(lobeR, cx - half - 0.004, y, z - 0.004, { z: 0.15 })
+        const isthmus = capsuleMesh(
+          { x: cx - half, y: y - 0.008, z: z + 0.002 },
+          { x: cx + half, y: y - 0.008, z: z + 0.002 },
+          0.004, color,
+        )
+        return group(lobeL, lobeR, isthmus)
+      },
       build() {
         const color = '#b8565e'
         const opts = { widthSegments: 16, heightSegments: 12 }
@@ -158,6 +181,7 @@ export default {
     {
       id: 'adrenal-glands',
       name: 'Glândulas suprarrenais',
+      models: ['adrenal_l', 'adrenal_r'],
       build() {
         const glands = SIDES.map((side) => {
           const lm = kidneyLandmark(side)

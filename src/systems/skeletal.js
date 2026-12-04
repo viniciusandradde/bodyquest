@@ -37,6 +37,7 @@ export default {
     {
       id: 'skull',
       name: 'Crânio',
+      models: ['skull', 'mandible'],
       build() {
         const cranium = sphereMesh(0.10, BONE)
         cranium.scale.set(1, 1.08, 1.12)
@@ -79,6 +80,7 @@ export default {
     {
       id: 'spine',
       name: 'Coluna vertebral',
+      models: ['spine_cervical', 'spine_thoracic', 'spine_lumbar'],
       build() {
         const parts = []
         const count = 18
@@ -137,6 +139,7 @@ export default {
     {
       id: 'ribcage',
       name: 'Caixa torácica',
+      models: ['ribs_l', 'ribs_r', 'sternum'],
       build() {
         const parts = []
         const arc = 3.4
@@ -198,8 +201,54 @@ export default {
       ],
     },
     {
+      id: 'shoulder-girdle',
+      name: 'Clavículas e escápulas',
+      models: ['clavicle_l', 'clavicle_r', 'scapula_l', 'scapula_r'],
+      info: {
+        function: 'As clavículas e as escápulas formam a ponte que prende os braços ao tronco. A clavícula é o osso fino e comprido na frente, logo abaixo do pescoço, e a escápula, também chamada de omoplata, é o osso largo e achatado nas costas. Juntas, elas dão ao ombro a maior liberdade de movimento do corpo.',
+        facts: [
+          'Você consegue sentir a clavícula: passe os dedos logo abaixo do pescoço e vai encontrar um osso em forma de S deitado.',
+          'A escápula tem formato de triângulo e desliza sobre as costelas, segura no lugar por vários músculos.',
+          'A clavícula está entre os ossos que mais quebram em quedas, porque recebe o impacto quando a pessoa cai apoiada no braço esticado.',
+        ],
+        bioengineering: 'Quando uma clavícula quebra em vários pedaços, cirurgiões podem uni-los com placas e parafusos de titânio, um metal leve que o corpo aceita bem. Também existem próteses de ombro que trocam as partes gastas da articulação. Engenheiros usam câmeras e sensores de movimento para estudar como nadadores e jogadores de vôlei mexem as escápulas.',
+        healthTip: 'Mantenha os ombros relaxados e para trás quando usar o celular ou o computador. Usar a mochila com as duas alças divide o peso entre os ombros.',
+      },
+      quiz: [
+        {
+          question: 'Qual é o outro nome da escápula?',
+          choices: ['Patela', 'Omoplata', 'Esterno', 'Mandíbula'],
+          answer: 1,
+          explain: 'Escápula e omoplata são dois nomes para o mesmo osso largo e achatado das costas.',
+        },
+        {
+          question: 'Qual é a principal função das clavículas e das escápulas?',
+          choices: [
+            'Proteger o cérebro',
+            'Sustentar o peso das pernas',
+            'Filtrar o sangue',
+            'Prender os braços ao tronco',
+          ],
+          answer: 3,
+          explain: 'Esses ossos formam a ponte entre o tronco e os braços e deixam o ombro se mexer em muitas direções.',
+        },
+        {
+          question: 'Onde fica a clavícula?',
+          choices: [
+            'Na frente do corpo, logo abaixo do pescoço',
+            'Nas costas, perto da cintura',
+            'Dentro do joelho',
+            'No meio da coxa',
+          ],
+          answer: 0,
+          explain: 'A clavícula fica deitada na frente do corpo, entre o esterno e o ombro.',
+        },
+      ],
+    },
+    {
       id: 'pelvis',
       name: 'Pelve',
+      models: ['pelvis'],
       build() {
         const ring = torusMesh(0.12, 0.025, BONE)
         ring.scale.set(1, 0.8, 1) // o y local vira o z do mundo depois da rotação em x
@@ -254,6 +303,7 @@ export default {
     {
       id: 'arm-bones',
       name: 'Ossos do braço',
+      models: ['humerus_l', 'humerus_r', 'forearm_l', 'forearm_r', 'hand_l', 'hand_r'],
       build() {
         const parts = []
         for (const s of [1, -1]) {
@@ -326,6 +376,7 @@ export default {
     {
       id: 'leg-bones',
       name: 'Ossos da perna',
+      models: ['femur_l', 'femur_r', 'patella_l', 'patella_r', 'lower_leg_l', 'lower_leg_r', 'foot_l', 'foot_r'],
       build() {
         const parts = []
         for (const s of [1, -1]) {
